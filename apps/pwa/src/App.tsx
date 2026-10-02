@@ -47,8 +47,8 @@ export const AppContent: React.FC = () => {
 
   const [syncStatus, setSyncStatus] = useState<SyncStatus>({
     isOnline: true,
-    hubUrl: 'http://localhost:8000',
-    cloudUrl: 'http://localhost:8001',
+    hubUrl: (import.meta.env.VITE_HUB_URL || 'http://localhost:8000'),
+    cloudUrl: (import.meta.env.VITE_CLOUD_URL || 'http://localhost:8001'),
     pendingCount: 0,
     lastSyncTime: null,
     conflictsResolvedCount: 0,

@@ -15,8 +15,8 @@ export interface SyncStatus {
 
 class SyncService {
   private static instance: SyncService;
-  private hubUrl = 'http://localhost:8000';
-  private cloudUrl = 'http://localhost:8001';
+  private hubUrl = (import.meta.env.VITE_HUB_URL || 'http://localhost:8000');
+  private cloudUrl = (import.meta.env.VITE_CLOUD_URL || 'http://localhost:8001');
   private isOnlineMode = true;
 
   private listeners: Array<(status: SyncStatus) => void> = [];

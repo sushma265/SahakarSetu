@@ -2,13 +2,92 @@ import sqlite3
 import json
 import os
 from typing import List, Dict, Any, Optional
-from packages.protocol.python.crypto import generate_uuidv7
+from urllib.parse import urlparse
 
+DATABASE_URL = os.environ.get("DATABASE_URL")
 CLOUD_DB_PATH = os.environ.get("CLOUD_DB_PATH", "services/cloud/cloud_data.db")
+
+def get_conn():
+    if DATABASE_URL and DATABASE_URL.startswith("postgres"):
+        import psycopg2
+        return psycopg2.connect(DATABASE_URL), "postgres"
+    return sqlite3.connect(CLOUD_DB_PATH), "sqlite"
+
+def execute_query(conn, db_type, query, params=(), commit=False):
+    cursor = conn.cursor()
+    if db_type == "postgres":
+        query = query.replace("?", "%s")
+        # Very naive translation for INSERT OR REPLACE
+        if "INSERT OR REPLACE INTO institutions" in query:
+            query = query.replace("INSERT OR REPLACE INTO institutions (id, name, type, parent_id) VALUES (%s, %s, %s, %s)",
+                                  "INSERT INTO institutions (id, name, type, parent_id) VALUES (%s, %s, %s, %s) ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, type=EXCLUDED.type, parent_id=EXCLUDED.parent_id")
+        elif "INSERT OR REPLACE INTO programmes" in query:
+            query = query.replace("INSERT OR REPLACE INTO programmes (id, title, type, duration, delivery_mode, workflow_state) VALUES (%s, %s, %s, %s, %s, %s)",
+                                  "INSERT INTO programmes (id, title, type, duration, delivery_mode, workflow_state) VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (id) DO UPDATE SET title=EXCLUDED.title, type=EXCLUDED.type, duration=EXCLUDED.duration, delivery_mode=EXCLUDED.delivery_mode, workflow_state=EXCLUDED.workflow_state")
+        elif "INSERT OR REPLACE INTO nominations" in query:
+            query = query.replace("INSERT OR REPLACE INTO nominations (id, sponsoring_org_id, sponsoring_org_name, candidate_name, candidate_phone, programme_id, status) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+                                  "INSERT INTO nominations (id, sponsoring_org_id, sponsoring_org_name, candidate_name, candidate_phone, programme_id, status) VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT (id) DO UPDATE SET status=EXCLUDED.status")
+        elif "INSERT OR REPLACE INTO learner_keys" in query:
+            query = query.replace("INSERT OR REPLACE INTO learner_keys (learner_id, public_key) VALUES (%s, %s)",
+                                  "INSERT INTO learner_keys (learner_id, public_key) VALUES (%s, %s) ON CONFLICT (learner_id) DO UPDATE SET public_key=EXCLUDED.public_key")
+        elif "INSERT OR REPLACE INTO learner_consent" in query:
+            query = query.replace("INSERT OR REPLACE INTO learner_consent (learner_id, consent_given, shared_skills) VALUES (%s, %s, %s)",
+                                  "INSERT INTO learner_consent (learner_id, consent_given, shared_skills) VALUES (%s, %s, %s) ON CONFLICT (learner_id) DO UPDATE SET consent_given=EXCLUDED.consent_given, shared_skills=EXCLUDED.shared_skills")
+        elif "INSERT OR REPLACE INTO quarantined_events" in query:
+            query = query.replace("INSERT OR REPLACE INTO quarantined_events (id, device_id, learner_id, programme_id, type, payload, hlc, sig, status, reason) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'QUARANTINED', %s)",
+                                  "INSERT INTO quarantined_events (id, device_id, learner_id, programme_id, type, payload, hlc, sig, status, reason) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'QUARANTINED', %s) ON CONFLICT (id) DO UPDATE SET status=EXCLUDED.status")
+
+    cursor.execute(query, params)
+    if commit:
+        conn.commit()
+    return cursor
+
+
+class DBCursor:
+    def __init__(self, conn, db_type):
+        self.cursor = conn.cursor()
+        self.db_type = db_type
+        
+    def execute(self, query, params=()):
+        if self.db_type == "postgres":
+            query = query.replace("?", "%s")
+            if "INSERT OR REPLACE INTO institutions" in query:
+                query = query.replace("INSERT OR REPLACE INTO institutions (id, name, type, parent_id) VALUES (%s, %s, %s, %s)", "INSERT INTO institutions (id, name, type, parent_id) VALUES (%s, %s, %s, %s) ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, type=EXCLUDED.type, parent_id=EXCLUDED.parent_id")
+            elif "INSERT OR REPLACE INTO programmes" in query:
+                query = query.replace("INSERT OR REPLACE INTO programmes (id, title, type, duration, delivery_mode, workflow_state) VALUES (%s, %s, %s, %s, %s, %s)", "INSERT INTO programmes (id, title, type, duration, delivery_mode, workflow_state) VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (id) DO UPDATE SET title=EXCLUDED.title, type=EXCLUDED.type, duration=EXCLUDED.duration, delivery_mode=EXCLUDED.delivery_mode, workflow_state=EXCLUDED.workflow_state")
+            elif "INSERT OR REPLACE INTO nominations" in query:
+                query = query.replace("INSERT OR REPLACE INTO nominations (id, sponsoring_org_id, sponsoring_org_name, candidate_name, candidate_phone, programme_id, status) VALUES (%s, %s, %s, %s, %s, %s, %s)", "INSERT INTO nominations (id, sponsoring_org_id, sponsoring_org_name, candidate_name, candidate_phone, programme_id, status) VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT (id) DO UPDATE SET status=EXCLUDED.status")
+            elif "INSERT OR REPLACE INTO learner_keys" in query:
+                query = query.replace("INSERT OR REPLACE INTO learner_keys (learner_id, public_key) VALUES (%s, %s)", "INSERT INTO learner_keys (learner_id, public_key) VALUES (%s, %s) ON CONFLICT (learner_id) DO UPDATE SET public_key=EXCLUDED.public_key")
+            elif "INSERT OR REPLACE INTO learner_consent" in query:
+                query = query.replace("INSERT OR REPLACE INTO learner_consent (learner_id, consent_given, shared_skills) VALUES (%s, %s, %s)", "INSERT INTO learner_consent (learner_id, consent_given, shared_skills) VALUES (%s, %s, %s) ON CONFLICT (learner_id) DO UPDATE SET consent_given=EXCLUDED.consent_given, shared_skills=EXCLUDED.shared_skills")
+            elif "INSERT OR REPLACE INTO quarantined_events" in query:
+                query = query.replace("INSERT OR REPLACE INTO quarantined_events (id, device_id, learner_id, programme_id, type, payload, hlc, sig, status, reason) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'QUARANTINED', %s)", "INSERT INTO quarantined_events (id, device_id, learner_id, programme_id, type, payload, hlc, sig, status, reason) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'QUARANTINED', %s) ON CONFLICT (id) DO UPDATE SET status=EXCLUDED.status")
+            
+        self.cursor.execute(query, params)
+        
+    def fetchall(self):
+        return self.cursor.fetchall()
+        
+    def fetchone(self):
+        return self.cursor.fetchone()
+        
+    @property
+    def rowcount(self):
+        return self.cursor.rowcount
+
+def connect_db(db_path=None):
+    if DATABASE_URL and DATABASE_URL.startswith("postgres"):
+        import psycopg2
+        conn = psycopg2.connect(DATABASE_URL)
+        return conn, "postgres"
+    
+    conn = sqlite3.connect(CLOUD_DB_PATH)
+    return conn, "sqlite"
 
 def init_db(db_path: str = CLOUD_DB_PATH):
     os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
-    conn = sqlite3.connect(db_path)
+    conn, db_type = get_conn()
     cursor = conn.cursor()
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS events (
@@ -95,7 +174,7 @@ def init_db(db_path: str = CLOUD_DB_PATH):
     conn.close()
 
 def save_event(event_dict: Dict[str, Any], db_path: str = CLOUD_DB_PATH) -> bool:
-    conn = sqlite3.connect(db_path)
+    conn, db_type = get_conn()
     cursor = conn.cursor()
     try:
         cursor.execute("""
@@ -113,13 +192,15 @@ def save_event(event_dict: Dict[str, Any], db_path: str = CLOUD_DB_PATH) -> bool
         ))
         conn.commit()
         return True
-    except sqlite3.IntegrityError:
-        return False
+    except Exception as e:
+        if 'IntegrityError' in str(type(e)) or 'UNIQUE constraint failed' in str(e):
+            return False
+        raise e
     finally:
         conn.close()
 
 def get_all_events(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
-    conn = sqlite3.connect(db_path)
+    conn, db_type = get_conn()
     cursor = conn.cursor()
     cursor.execute("SELECT id, device_id, learner_id, programme_id, type, payload, hlc, sig FROM events ORDER BY hlc ASC")
     rows = cursor.fetchall()
@@ -140,14 +221,14 @@ def get_all_events(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
     return result
 
 def register_key(learner_id: str, public_key: str, db_path: str = CLOUD_DB_PATH):
-    conn = sqlite3.connect(db_path)
+    conn, db_type = get_conn()
     cursor = conn.cursor()
     cursor.execute("INSERT OR REPLACE INTO learner_keys (learner_id, public_key) VALUES (?, ?)", (learner_id, public_key))
     conn.commit()
     conn.close()
 
 def get_keys(db_path: str = CLOUD_DB_PATH) -> Dict[str, str]:
-    conn = sqlite3.connect(db_path)
+    conn, db_type = get_conn()
     cursor = conn.cursor()
     cursor.execute("SELECT learner_id, public_key FROM learner_keys")
     rows = cursor.fetchall()
@@ -155,7 +236,7 @@ def get_keys(db_path: str = CLOUD_DB_PATH) -> Dict[str, str]:
     return {r[0]: r[1] for r in rows}
 
 def set_consent(learner_id: str, consent: bool, shared_skills: List[str], db_path: str = CLOUD_DB_PATH):
-    conn = sqlite3.connect(db_path)
+    conn, db_type = get_conn()
     cursor = conn.cursor()
     cursor.execute("INSERT OR REPLACE INTO learner_consent (learner_id, consent_given, shared_skills) VALUES (?, ?, ?)",
                    (learner_id, 1 if consent else 0, json.dumps(shared_skills)))
@@ -163,7 +244,7 @@ def set_consent(learner_id: str, consent: bool, shared_skills: List[str], db_pat
     conn.close()
 
 def get_consents(db_path: str = CLOUD_DB_PATH) -> Dict[str, Dict[str, Any]]:
-    conn = sqlite3.connect(db_path)
+    conn, db_type = get_conn()
     cursor = conn.cursor()
     cursor.execute("SELECT learner_id, consent_given, shared_skills FROM learner_consent")
     rows = cursor.fetchall()
@@ -174,7 +255,7 @@ def get_consents(db_path: str = CLOUD_DB_PATH) -> Dict[str, Dict[str, Any]]:
     return res
 
 def get_institutions(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
-    conn = sqlite3.connect(db_path)
+    conn, db_type = get_conn()
     cursor = conn.cursor()
     cursor.execute("SELECT id, name, type, parent_id FROM institutions")
     rows = cursor.fetchall()
@@ -182,7 +263,7 @@ def get_institutions(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
     return [{"id": r[0], "name": r[1], "type": r[2], "parent_id": r[3]} for r in rows]
 
 def get_programmes(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
-    conn = sqlite3.connect(db_path)
+    conn, db_type = get_conn()
     cursor = conn.cursor()
     cursor.execute("SELECT id, title, type, duration, delivery_mode, workflow_state FROM programmes")
     rows = cursor.fetchall()
@@ -190,7 +271,7 @@ def get_programmes(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
     return [{"id": r[0], "title": r[1], "type": r[2], "duration": r[3], "delivery_mode": r[4], "workflow_state": r[5]} for r in rows]
 
 def update_programme_workflow(prog_id: str, new_state: str, db_path: str = CLOUD_DB_PATH) -> bool:
-    conn = sqlite3.connect(db_path)
+    conn, db_type = get_conn()
     cursor = conn.cursor()
     cursor.execute("UPDATE programmes SET workflow_state = ? WHERE id = ?", (new_state, prog_id))
     affected = cursor.rowcount > 0
@@ -199,7 +280,7 @@ def update_programme_workflow(prog_id: str, new_state: str, db_path: str = CLOUD
     return affected
 
 def get_nominations(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
-    conn = sqlite3.connect(db_path)
+    conn, db_type = get_conn()
     cursor = conn.cursor()
     cursor.execute("SELECT id, sponsoring_org_id, sponsoring_org_name, candidate_name, candidate_phone, programme_id, status FROM nominations")
     rows = cursor.fetchall()
@@ -215,7 +296,7 @@ def get_nominations(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
     } for r in rows]
 
 def save_nomination(nom: Dict[str, Any], db_path: str = CLOUD_DB_PATH) -> bool:
-    conn = sqlite3.connect(db_path)
+    conn, db_type = get_conn()
     cursor = conn.cursor()
     cursor.execute("""
         INSERT OR REPLACE INTO nominations (id, sponsoring_org_id, sponsoring_org_name, candidate_name, candidate_phone, programme_id, status)
@@ -234,7 +315,7 @@ def save_nomination(nom: Dict[str, Any], db_path: str = CLOUD_DB_PATH) -> bool:
     return True
 
 def update_nomination_status(nom_id: str, new_status: str, db_path: str = CLOUD_DB_PATH) -> bool:
-    conn = sqlite3.connect(db_path)
+    conn, db_type = get_conn()
     cursor = conn.cursor()
     cursor.execute("UPDATE nominations SET status = ? WHERE id = ?", (new_status, nom_id))
     affected = cursor.rowcount > 0
@@ -243,7 +324,7 @@ def update_nomination_status(nom_id: str, new_status: str, db_path: str = CLOUD_
     return affected
 
 def save_quarantined_event(event_dict: Dict[str, Any], reason: str, db_path: str = CLOUD_DB_PATH) -> bool:
-    conn = sqlite3.connect(db_path)
+    conn, db_type = get_conn()
     cursor = conn.cursor()
     try:
         cursor.execute("""
@@ -268,7 +349,7 @@ def save_quarantined_event(event_dict: Dict[str, Any], reason: str, db_path: str
         conn.close()
 
 def get_quarantined_events(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
-    conn = sqlite3.connect(db_path)
+    conn, db_type = get_conn()
     cursor = conn.cursor()
     cursor.execute("SELECT id, device_id, learner_id, programme_id, type, payload, hlc, sig, status, reason, created_at FROM quarantined_events")
     rows = cursor.fetchall()
@@ -289,7 +370,7 @@ def get_quarantined_events(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]
 
 def get_quarantined_count(db_path: str = CLOUD_DB_PATH) -> int:
     init_db(db_path)
-    conn = sqlite3.connect(db_path)
+    conn, db_type = get_conn()
     cursor = conn.cursor()
     cursor.execute("SELECT COUNT(*) FROM quarantined_events WHERE status = 'QUARANTINED'")
     row = cursor.fetchone()
@@ -297,7 +378,7 @@ def get_quarantined_count(db_path: str = CLOUD_DB_PATH) -> int:
     return row[0] if row else 0
 
 def update_quarantined_status(event_id: str, new_status: str, db_path: str = CLOUD_DB_PATH) -> Optional[Dict[str, Any]]:
-    conn = sqlite3.connect(db_path)
+    conn, db_type = get_conn()
     cursor = conn.cursor()
     cursor.execute("SELECT id, device_id, learner_id, programme_id, type, payload, hlc, sig, reason FROM quarantined_events WHERE id = ?", (event_id,))
     row = cursor.fetchone()

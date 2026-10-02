@@ -29,7 +29,7 @@ export const AdminDashboard: React.FC = () => {
 
     // Try fetching central cloud aggregates if available
     try {
-      const resp = await fetch(`http://localhost:8001/api/admin/aggregates?k_threshold=${kThreshold}`);
+      const resp = await fetch(`${import.meta.env.VITE_CLOUD_URL || 'http://localhost:8001'}/api/admin/aggregates?k_threshold=${kThreshold}`);
       if (resp.ok) {
         const data = await resp.json();
         setCloudAggregates(data);
@@ -65,7 +65,7 @@ export const AdminDashboard: React.FC = () => {
 
   const handleApprove = async (eventId: string) => {
     try {
-      await fetch(`http://localhost:8000/api/admin/quarantine/${eventId}/approve`, {
+      await fetch(`${import.meta.env.VITE_HUB_URL || 'http://localhost:8000'}/api/admin/quarantine/${eventId}/approve`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${localStorage.getItem('sahakar_token')}` }
       });
@@ -75,7 +75,7 @@ export const AdminDashboard: React.FC = () => {
 
   const handleReject = async (eventId: string) => {
     try {
-      await fetch(`http://localhost:8000/api/admin/quarantine/${eventId}/reject`, {
+      await fetch(`${import.meta.env.VITE_HUB_URL || 'http://localhost:8000'}/api/admin/quarantine/${eventId}/reject`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${localStorage.getItem('sahakar_token')}` }
       });

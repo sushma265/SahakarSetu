@@ -21,15 +21,18 @@ from packages.protocol.python.institutions import TOPOLOGY_DISCLAIMER, TOPOLOGY_
 from packages.protocol.python.programmes import ROLES, LOGISTICS_CAPACITIES
 from fastapi import Header
 
+import os
 app = FastAPI(title="SahakarSetu NCCT Central Cloud Service", version="1.0.0")
-
+cors_origins = os.environ.get("CORS_ORIGINS", "*").split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
 
 # Fixed NCCT Certificate Authority Ed25519 Key Pair for demo
 NCCT_PRIV_KEY_HEX = "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809"

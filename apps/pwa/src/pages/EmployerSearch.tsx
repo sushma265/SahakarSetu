@@ -13,7 +13,7 @@ export const EmployerSearch: React.FC = () => {
   const fetchCandidates = async () => {
     setLoading(true);
     try {
-      const resp = await fetch(`http://localhost:8001/api/employer/search?skill=${encodeURIComponent(searchTerm)}`);
+      const resp = await fetch(`${import.meta.env.VITE_CLOUD_URL || 'http://localhost:8001'}/api/employer/search?skill=${encodeURIComponent(searchTerm)}`);
       if (resp.ok) {
         const data = await resp.json();
         setCandidates(data.candidates || []);

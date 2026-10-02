@@ -24,7 +24,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLogin }) => {
       const endpoint = isLogin ? '/api/auth/login' : '/api/auth/signup';
       const payload = isLogin ? { username, password } : { username, password, role };
       
-      const response = await fetch(`http://localhost:8000${endpoint}`, {
+      const response = await fetch(`${import.meta.env.VITE_HUB_URL || 'http://localhost:8000'}${endpoint}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
