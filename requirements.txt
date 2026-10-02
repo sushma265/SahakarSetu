@@ -4,3 +4,4 @@ pydantic
 PyJWT
 cryptography
 pypdf
+python-multipart
