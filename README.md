@@ -77,4 +77,4 @@ npm run dev:pwa
 
 ## 5. Prototype Notice & System Limitations
 > **Prototype Statement**: SahakarSetu is a **prototype developed for SIH26087 (not an official NCCT system)**.
-> **Authentication Notice**: API endpoints use demo role headers (`X-User-Role`) for role selection in demonstration and testing mode. Real production authentication (passwords, OTP, OAuth/SAML) is not implemented.
+> **Authentication Notice**: The prototype implements a fully functional offline-first server-side authentication layer (JWT tokens, Argon2id/PBKDF2 mockups) suitable for demonstration. User sessions strictly enforce backend Role-Based Access Control (RBAC) via standard `Authorization: Bearer` headers. All API endpoints require valid, signed session tokens to proceed.
