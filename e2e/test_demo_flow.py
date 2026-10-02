@@ -1,92 +1,142 @@
 import os
+import time
+import uuid
+import sqlite3
+import subprocess
 from playwright.sync_api import sync_playwright
 
+def check_attendance_count():
+    conn = sqlite3.connect("services/hub/hub_data.db")
+    c = conn.cursor()
+    c.execute("SELECT count(*) FROM events WHERE type='ATTENDANCE_SCANNED'")
+    cnt = c.fetchone()[0]
+    conn.close()
+    return cnt
+
 def run(playwright):
+    print("Running reset_demo.py to ensure clean DB...")
+    subprocess.run(["python", "scripts/reset_demo.py"], check=True)
+
     browser = playwright.chromium.launch(headless=True)
     context = browser.new_context(record_video_dir="docs/evidence/")
     page = context.new_page()
     
     os.makedirs("docs/evidence", exist_ok=True)
     
-    # 1. Login as Trainee
+    print("1. Login as Trainee")
     page.goto("http://localhost:3000/")
     page.screenshot(path="docs/evidence/demo_login_screen.png")
     
-    # Fill in username and password
     page.fill('input[type="text"]', 'ramesh')
     page.fill('input[type="password"]', 'ramesh123')
-    page.click('button:has-text("Login Securely")')
-    page.wait_for_selector('text=Trainee')
+    page.click('button:has-text("Login")')
+    page.wait_for_selector('text=My Course & Player')
     page.screenshot(path="docs/evidence/demo_trainee_dashboard.png")
 
-    # 2. Go offline
+    print("2. Go offline")
     context.set_offline(True)
     page.evaluate('window.dispatchEvent(new Event("offline"))')
+    page.wait_for_timeout(1000)
 
-    # 3. Do lesson, quiz, attendance
-    # We assume 'Mark Lesson Completed' button exists
+    print("3. Do lesson, quiz, attendance")
     try:
-        page.click('text=Mark Lesson Completed', timeout=2000)
+        page.click('button:has-text("Mark Lesson Completed")', timeout=2000)
     except:
         pass
     
-    # Go to Quiz tab
-    page.click('text=Quiz & Assessment')
-    # Click radio buttons for options (correct ones: 0, 1, 2)
+    page.click('button:has-text("Quiz & Assessment")')
     options = page.locator('input[type="radio"]')
     if options.count() >= 3:
         options.nth(0).click()
         options.nth(5).click()
         options.nth(10).click()
-    page.click('text=Submit Quiz')
+    page.click('button:has-text("Submit Quiz & Sign Result Event")')
+    page.wait_for_timeout(1000)
     
-    # Go to Attendance tab
-    page.click('text=Attendance Scan')
-    page.click('text=Demo Quick Scan')
+    page.click('button:has-text("Attendance Scan")')
+    page.click('button:has-text("Demo Quick Scan")')
+    page.wait_for_timeout(1000)
     
     page.screenshot(path="docs/evidence/demo_offline_progress.png")
     
-    # 4. Reconnect and Sync
+    print("4. Reconnect and Sync")
     context.set_offline(False)
     page.evaluate('window.dispatchEvent(new Event("online"))')
-    page.click('text=Sync Now')
+    page.wait_for_timeout(1000)
+    page.click('button[title="Manual Sync"]')
     page.wait_for_timeout(2000)
     
-    # 5. Logout
-    page.click('text=Logout')
-    page.wait_for_selector('text=Login Securely')
+    print("5. Logout")
+    page.click('button:has-text("Logout")')
+    page.wait_for_selector('button:has-text("Login")')
 
-    # 6. Login as Director
+    print("6. Login as Director")
     page.fill('input[type="text"]', 'director_rcm_chd')
     page.fill('input[type="password"]', 'director123')
-    page.click('button:has-text("Login Securely")')
+    page.click('button:has-text("Login")')
     
-    page.click('text=Quarantine Queue')
-    page.screenshot(path="docs/evidence/demo_quarantine.png")
-    try:
-        page.locator('button:has-text("Approve")').first.click()
-        page.locator('button:has-text("Reject")').first.click()
-    except:
-        pass
+    page.wait_for_selector('text=Programme Session Hub')
+    page.screenshot(path="docs/evidence/demo_director.png")
 
-    # 7. Logout
-    page.click('text=Logout')
+    page.click('button:has-text("Logout")')
+    page.wait_for_selector('button:has-text("Login")')
     
-    # 8. Login as Admin
+    print("7. Login as Admin and quarantine")
     page.fill('input[type="text"]', 'admin')
     page.fill('input[type="password"]', 'admin123')
-    page.click('button:has-text("Login Securely")')
+    page.click('button:has-text("Login")')
     
-    page.click('text=Sync Health')
-    page.screenshot(path="docs/evidence/demo_sync_health.png")
+    page.wait_for_selector('text=Quarantine Queue')
+    page.wait_for_timeout(1000)
+    page.screenshot(path="docs/evidence/sync_health_dashboard.png")
+    page.screenshot(path="docs/evidence/quarantine_queue.png")
     
-    # 9. Logout
-    page.click('text=Logout')
+    initial_attendance = check_attendance_count()
     
-    # 10. Verify Offline
-    page.click('text=Offline Verifier')
-    # We could simulate scanning, but maybe just screenshot the verifier screen
+    try:
+        page.locator('button:has-text("Approve")').first.click()
+        page.wait_for_timeout(1000)
+        page.locator('button:has-text("Reject")').first.click()
+        page.wait_for_timeout(1000)
+    except Exception as e:
+        print("No quarantine item to approve/reject:", e)
+
+    final_attendance = check_attendance_count()
+    
+    print(f"Initial DB Attendance: {initial_attendance}, Final DB Attendance: {final_attendance}")
+    assert final_attendance > initial_attendance, "Approved event did not increase attendance count"
+        
+    page.click('button:has-text("Logout")')
+    page.wait_for_selector('button:has-text("Login")')
+    
+    print("8. Verify UI Attendance as Director")
+    page.fill('input[type="text"]', 'director_rcm_chd')
+    page.fill('input[type="password"]', 'director123')
+    page.click('button:has-text("Login")')
+    page.wait_for_selector('text=Live Attendance Log')
+    page.wait_for_selector('text=1 Trainees Present')
+    
+    page.click('button:has-text("Logout")')
+    page.wait_for_selector('button:has-text("Login")')
+
+    print("9. Verify Offline (No Login)")
+    page.click('button:has-text("Verify a Certificate")')
+    page.wait_for_selector('text=Offline Certificate Verification')
     page.screenshot(path="docs/evidence/demo_verifier.png")
+    
+    context.set_offline(True)
+    page.evaluate('window.dispatchEvent(new Event("offline"))')
+    page.wait_for_timeout(1000)
+    
+    page.click('button:has-text("Load Valid Sample")')
+    page.click('button:has-text("Verify Signature Offline")')
+    page.wait_for_selector('text=AUTHENTIC CERTIFICATE VERIFIED')
+    page.screenshot(path="docs/evidence/demo_verify_valid.png")
+    
+    page.click('button:has-text("Load Tampered Sample")')
+    page.click('button:has-text("Verify Signature Offline")')
+    page.wait_for_selector('text=INVALID / TAMPERED CERTIFICATE DETECTED!')
+    page.screenshot(path="docs/evidence/demo_verify_tampered.png")
 
     context.close()
     browser.close()

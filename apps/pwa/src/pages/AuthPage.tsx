@@ -4,9 +4,10 @@ import { useLanguage } from '../i18n/LanguageContext';
 
 interface AuthPageProps {
   onLogin: (token: string, role: string, userId: string, username: string) => void;
+  onGoVerify?: () => void;
 }
 
-export const AuthPage: React.FC<AuthPageProps> = ({ onLogin }) => {
+export const AuthPage: React.FC<AuthPageProps> = ({ onLogin, onGoVerify }) => {
   const { t } = useLanguage();
   const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState('');
@@ -125,7 +126,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLogin }) => {
             {isLogin ? <LogIn size={18} /> : <UserPlus size={18} />}
             {loading ? 'Processing...' : (isLogin ? 'Login' : 'Sign Up')}
           </button>
-        </form>
+        {onGoVerify && (<button type="button" onClick={onGoVerify} className="btn-secondary" style={{ width: '100%', padding: '0.75rem', marginTop: '1rem' }}>Verify a Certificate Offline (No Login)</button>)}</form>
 
         <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
           <button

@@ -33,7 +33,7 @@ SahakarSetu treats all training activities (enrolments, attendance, lesson progr
 3. **Step 3: Deliberately Out-of-Window Event & Quarantine Queue**
    - One attendance scan attempted outside the session time window (`mdp_day2_late_night`).
    - Domain validation at ingest flags the event and assigns status `QUARANTINED` with reason *"Event occurred outside valid session or programme window"*.
-   - The quarantined event is placed in the Institute Admin Review Queue. It **never alters projections**.
+   - The quarantined event is placed in the NCCT Admin Quarantine Queue. It **never alters projections**.
 4. **Step 4: Reconnect & Sync to Institute Node & NCCT Cloud**
    - The hub reconnects to the network and pushes events to the Institute Node (RICM Chandigarh) and NCCT Cloud Authority.
    - View the **Sync Health Dashboard** showing real-time node state, event log count, last sync HLC, and quarantined count (with extra nodes clearly tagged as `Simulated`).
@@ -77,10 +77,10 @@ npm run dev:pwa
 
 ## 5. Prototype Notice & System Limitations
 > **Prototype Statement**: SahakarSetu is a **prototype developed for SIH26087 (not an official NCCT system)**.
-> **Authentication Notice**: The prototype implements a fully functional offline-first server-side authentication layer (JWT tokens, Argon2id/PBKDF2 mockups) suitable for demonstration. User sessions strictly enforce backend Role-Based Access Control (RBAC) via standard `Authorization: Bearer` headers. All API endpoints require valid, signed session tokens to proceed.
+> **Authentication Notice**: The prototype implements a fully functional offline-first server-side authentication layer (JWT tokens, PBKDF2-HMAC-SHA256) suitable for demonstration. User sessions strictly enforce backend Role-Based Access Control (RBAC) via standard `Authorization: Bearer` headers. All API endpoints require valid, signed session tokens to proceed.
 
 ## Limitations (Prototype Constraints)
 - **Role Enforcement:** The current backend verifies JWT tokens, but deep granular API-level RBAC is limited; roles are primarily "demo role views" on the frontend.
 - **Hardware Testing:** While the PWA offline mode works, this has not been fully field-tested on a real phone connecting to a physical Raspberry Pi hub Wi-Fi access point.
-- **Authentication:** Password hashing uses PBKDF2-HMAC-SHA256 mimicking Argon2id to avoid external C dependencies during the demo. 
+- **Authentication:** Password hashing uses PBKDF2-HMAC-SHA256 (600,000 iterations) to avoid external C dependencies during the demo. 
 - **Sample Data:** The application is loaded with generated sample data. The hosted demo contains no real NCCT data.

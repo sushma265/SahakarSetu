@@ -19,7 +19,9 @@ ROLES = [
     "advisory_member",
     "sponsoring_org",
     "trainee",
-    "employer"
+    "employer",
+    "verify",
+    "bench"
 ]
 
 LOGISTICS_CAPACITIES = {

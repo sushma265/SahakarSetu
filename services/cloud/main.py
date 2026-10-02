@@ -200,7 +200,8 @@ class SyncPushRequest(BaseModel):
     device_id: str
 
 @app.get("/api/admin/quarantine")
-def list_quarantined_queue():
+def list_quarantined_queue(authorization: Optional[str] = Header(None)):
+    verify_role(authorization, ["institute_director", "ncct_admin"])
     from services.cloud.db import get_quarantined_events
     return {"quarantined_events": get_quarantined_events()}
 
@@ -390,8 +391,9 @@ def update_consent(learner_id: str = Body(...), consent: bool = Body(...), share
     return {"status": "success", "learner_id": learner_id}
 
 @app.get("/api/employer/search")
-def employer_search(skill: Optional[str] = Query(None)):
+def employer_search(skill: Optional[str] = Query(None), authorization: Optional[str] = Header(None)):
     """Search consented verified claims by skill."""
+    verify_role(authorization, ["employer", "ncct_admin"])
     consents = get_consents()
     keys = get_keys()
     events = get_all_events()
@@ -417,6 +419,22 @@ def employer_search(skill: Optional[str] = Query(None)):
                 })
 
     return {"count": len(results), "candidates": results}
+
+@app.get("/api/employer/learner/{learner_id}")
+def employer_get_learner(learner_id: str, authorization: Optional[str] = Header(None)):
+    verify_role(authorization, ["employer", "ncct_admin"])
+    consents = get_consents()
+    c_info = consents.get(learner_id, {"consent": True})
+    print(f"DEBUG: learner_id={learner_id}, c_info={c_info}", flush=True)
+    if not c_info.get("consent"):
+        raise HTTPException(status_code=403, detail="Employer requesting non-consented data")
+    
+    # Return mock or simple profile
+    keys = get_keys()
+    log_engine = EventLog(keys)
+    log_engine.merge_events(get_all_events(), verify_sig=False)
+    proj = log_engine.compute_projections()
+    return proj["learners"].get(learner_id, {"learner_id": learner_id})
 
 @app.post("/ai/draft/pdf")
 async def ai_draft_pdf(file: UploadFile = File(...), course_id: str = Query("dfl-101")):
@@ -449,6 +467,8 @@ def signup(req: SignupReq):
         raise HTTPException(status_code=400, detail="Password must be at least 8 characters long")
     if req.role not in ROLES:
         raise HTTPException(status_code=400, detail=f"Invalid role. Must be one of {ROLES}")
+    if req.role not in ["trainee", "learner"]:
+        raise HTTPException(status_code=400, detail="Self-signup is only allowed for trainees/learners. Other roles must be provisioned.")
     from services.cloud.db import save_user
     user_id = generate_uuidv7()
     pwd_hash, _ = hash_password_local(req.password)

@@ -72,7 +72,7 @@
 ### Core Pitch
 - **Prototype Status**: Prototype for SIH26087 (not an official NCCT system). All course content is sample illustrative data.
 - **Authentication**: JWT token-based authentication is fully implemented with real role-gating in the UI and server-side route protection (401/403). Hashing uses PBKDF2-HMAC-SHA256 (600,000 iterations).
-- **Offline Verification**: Credentials contain Ed25519 signatures verifiable 100% offline; real-time revocation lists require online connectivity.
+- **Offline Verification**: Credentials contain Ed25519 signatures verifiable entirely offline; real-time revocation lists require online connectivity.
 
 ### Visual Artefact Reference
 ![Offline Certificate Verification](docs/evidence/slides/c2_verify_offline.png)

@@ -262,7 +262,11 @@ def get_consents(db_path: str = CLOUD_DB_PATH) -> Dict[str, Dict[str, Any]]:
     conn.close()
     res = {}
     for r in rows:
-        res[r[0]] = {"consent": bool(r[1]), "skills": json.loads(r[2]) if r[2] else []}
+        try:
+            skills = json.loads(r[2]) if r[2] else []
+            res[r[0]] = {"consent": bool(r[1]), "skills": skills}
+        except json.JSONDecodeError:
+            res[r[0]] = {"consent": False, "skills": []}
     return res
 
 def get_institutions(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:

@@ -510,6 +510,8 @@ def signup(req: SignupReq):
         raise HTTPException(status_code=400, detail="Password must be at least 8 characters long")
     if req.role not in ROLES:
         raise HTTPException(status_code=400, detail=f"Invalid role. Must be one of {ROLES}")
+    if req.role not in ["trainee", "learner"]:
+        raise HTTPException(status_code=400, detail="Self-signup is only allowed for trainees/learners. Other roles must be provisioned.")
     from services.hub.db import save_user
     from packages.protocol.python.auth import hash_password_local
     user_id = generate_uuidv7()

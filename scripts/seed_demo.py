@@ -28,8 +28,8 @@ def seed():
         accounts = [
             ("ramesh", "ramesh123", "trainee"),
             ("trainer1", "trainer123", "trainer"),
-            ("director_rcm_chd", "director123", "institution"),
-            ("admin", "admin123", "admin"),
+            ("director_rcm_chd", "director123", "institute_director"),
+            ("admin", "admin123", "ncct_admin"),
             ("employer1", "employer123", "employer"),
             ("sponsor1", "sponsor123", "sponsoring_org"),
         ]
@@ -45,15 +45,18 @@ def seed():
             shared_skills TEXT
         )''')
         c.execute("INSERT OR IGNORE INTO learner_consent (learner_id, consent_given, shared_skills) VALUES (?, ?, ?)",
-                  ("learner_1", 1, "Digital Financial Literacy, UPI, PACS Operations"))
+                  ("learner_1", 1, '["Digital Financial Literacy", "UPI", "PACS Operations"]'))
         c.execute("INSERT OR IGNORE INTO learner_consent (learner_id, consent_given, shared_skills) VALUES (?, ?, ?)",
-                  ("learner_2", 1, "Digital Financial Literacy, Accounting"))
+                  ("learner_2", 1, '["Digital Financial Literacy", "Accounting"]'))
         c.execute("INSERT OR IGNORE INTO learner_consent (learner_id, consent_given, shared_skills) VALUES (?, ?, ?)",
-                  ("learner_3", 0, ""))
+                  ("learner_3", 0, "[]"))
         c.execute("INSERT OR IGNORE INTO learner_consent (learner_id, consent_given, shared_skills) VALUES (?, ?, ?)",
-                  ("learner_4", 0, ""))
+                  ("learner_4", 0, "[]"))
         c.execute("INSERT OR IGNORE INTO learner_consent (learner_id, consent_given, shared_skills) VALUES (?, ?, ?)",
-                  ("learner_5", 0, ""))
+                  ("learner_5", 0, "[]"))
+        # Add a malformed one for the test
+        c.execute("INSERT OR IGNORE INTO learner_consent (learner_id, consent_given, shared_skills) VALUES (?, ?, ?)",
+                  ("learner_malformed", 1, "invalid_json_data"))
         
         # 3. Seed Programme
         c.execute("INSERT OR IGNORE INTO programmes (id, title, type, duration, delivery_mode, workflow_state) VALUES (?, ?, ?, ?, ?, ?)",

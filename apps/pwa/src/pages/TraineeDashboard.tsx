@@ -27,6 +27,7 @@ export const TraineeDashboard: React.FC = () => {
 
   // Current learner: Ramesh Kumar (learner_1)
   const learnerId = localStorage.getItem("sahakar_userId") || 'learner_1';
+  const learnerName = localStorage.getItem("sahakar_username") || 'Ramesh Kumar';
   const programmeId = 'prog_ncct_01';
 
   useEffect(() => {
@@ -110,7 +111,7 @@ export const TraineeDashboard: React.FC = () => {
     await loadData();
   };
 
-  const currentLearner = projections?.learners[learnerId] || { name: 'Ramesh Kumar', institution_id: 'RICM Chandigarh' };
+  const currentLearner = projections?.learners[learnerId] || { name: learnerName, institution_id: 'RICM Chandigarh' };
   const progressKey = `${learnerId}:${selectedCourse?.course_id || 'course_dfl'}`;
   const completedLessons = projections?.course_progress[progressKey]?.completed_lessons || [];
   const progressPct = Math.round((completedLessons.length / (selectedCourse?.lessons.length || 3)) * 100);

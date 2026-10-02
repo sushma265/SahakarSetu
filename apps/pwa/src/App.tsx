@@ -25,6 +25,7 @@ export const AppContent: React.FC = () => {
   const [currentRole, setCurrentRole] = useState(localStorage.getItem('sahakar_role') || 'trainee');
   const [userId, setUserId] = useState(localStorage.getItem('sahakar_userId') || '');
   const [username, setUsername] = useState(localStorage.getItem('sahakar_username') || '');
+  const [showVerify, setShowVerify] = useState(window.location.pathname === '/verify');
   
   const handleLogin = (newToken: string, newRole: string, newUserId: string, newUsername: string) => {
     localStorage.setItem('sahakar_token', newToken);
@@ -170,7 +171,16 @@ export const AppContent: React.FC = () => {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       {!token ? (
-        <AuthPage onLogin={handleLogin} />
+        showVerify ? (
+          <div>
+            <div style={{ padding: '1rem' }}>
+              <button className="btn-secondary" onClick={() => setShowVerify(false)}>Back to Login</button>
+            </div>
+            <OfflineVerifyPage />
+          </div>
+        ) : (
+          <AuthPage onLogin={handleLogin} onGoVerify={() => setShowVerify(true)} />
+        )
       ) : (
         <>
       <Navbar
@@ -189,9 +199,10 @@ export const AppContent: React.FC = () => {
 
       <main style={{ flex: 1, paddingBottom: '2rem' }}>
         {currentRole === 'trainee' && <TraineeDashboard />}
+        {currentRole === 'learner' && <TraineeDashboard />}
         {currentRole === 'trainer' && <TrainerCourseBuilder />}
-        {currentRole === 'institution' && <InstitutionSession />}
-        {currentRole === 'admin' && <AdminDashboard />}
+        {(currentRole === 'institution' || currentRole === 'institute_director') && <InstitutionSession />}
+        {(currentRole === 'admin' || currentRole === 'ncct_admin') && <AdminDashboard />}
         {currentRole === 'employer' && <EmployerSearch />}
         {currentRole === 'verify' && <OfflineVerifyPage />}
         {currentRole === 'bench' && <BenchmarkPage />}
