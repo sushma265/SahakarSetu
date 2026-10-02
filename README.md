@@ -42,6 +42,15 @@ SahakarSetu treats all training activities (enrolments, attendance, lesson progr
 
 ## 3. Quick Start & Execution
 
+### Demo Accounts
+Use the following accounts to test the application's role-based access control (passwords are configured locally as shown):
+- **Trainee:** `ramesh` (Password: `ramesh123`)
+- **Trainer:** `trainer1` (Password: `trainer123`)
+- **Institute Director:** `director_rcm_chd` (Password: `director123`)
+- **NCCT Admin:** `admin` (Password: `admin123`)
+- **Employer:** `employer1` (Password: `employer123`)
+- **Sponsoring Organisation:** `sponsor1` (Password: `sponsor123`)
+
 ### Run Protocol Unit & Domain Validation Tests
 ```bash
 $env:PYTHONPATH="."; pytest packages/protocol/python
@@ -80,7 +89,6 @@ npm run dev:pwa
 > **Authentication Notice**: The prototype implements a fully functional offline-first server-side authentication layer (JWT tokens, PBKDF2-HMAC-SHA256) suitable for demonstration. User sessions strictly enforce backend Role-Based Access Control (RBAC) via standard `Authorization: Bearer` headers. All API endpoints require valid, signed session tokens to proceed.
 
 ## Limitations (Prototype Constraints)
-- **Role Enforcement:** The current backend verifies JWT tokens, but deep granular API-level RBAC is limited; roles are primarily "demo role views" on the frontend.
 - **Hardware Testing:** While the PWA offline mode works, this has not been fully field-tested on a real phone connecting to a physical Raspberry Pi hub Wi-Fi access point.
 - **Authentication:** Password hashing uses PBKDF2-HMAC-SHA256 (600,000 iterations) to avoid external C dependencies during the demo. 
 - **Sample Data:** The application is loaded with generated sample data. The hosted demo contains no real NCCT data.
