@@ -3,7 +3,7 @@
 ## 1. Scope & Research Basis
 - **Treating Training as an Event Record**: In accordance with the prompt specification and 2026 research basis (Febrianty et al., Jurnal VARIDIKA 39(1)), learning actions (attendance, quiz attempts, lesson progress) are modeled as signed append-only events rather than volatile database state.
 - **Novelty Claim Scope**: Peer-to-peer sync and local Pi hubs (such as Kolibri) are recognized standard approaches. The explicit novelty claim of SahakarSetu is:
-  1. Formally specified, deterministic Conflict-Free Event Merge Protocol under zero connectivity.
+  1. Deterministic merge plus domain validation protocol under zero connectivity.
   2. Compact Ed25519-verifiable credentials with zero PII.
   3. Integrated programme & cooperative personnel training record management.
 

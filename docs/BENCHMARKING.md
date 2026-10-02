@@ -1,6 +1,6 @@
 # SahakarSetu Benchmarking & Performance Measurement Guide
 
-This document specifies the standard procedures for measuring cryptographic latency, event log CRDT merge performance, bundle size, and throttled page load times.
+This document specifies the standard procedures for measuring cryptographic latency, event log deterministic merge plus domain validation performance, bundle size, and throttled page load times.
 
 ---
 

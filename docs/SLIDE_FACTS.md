@@ -9,7 +9,7 @@
 | Metric Name | Measured Empirical Value | Command That Produced Value | Environment / Execution Context |
 | :--- | :--- | :--- | :--- |
 | **Event Loss Under Forced Disconnects** | **0 events lost** | `python scripts/metrics.py` | 3-node split network simulation |
-| **Merge 1,000 Events (no sig verification)** | **0.19 ms** | `python scripts/metrics.py` | Median of 20 runs (Python CRDT engine) |
+| **Merge 1,000 Events (no sig verification)** | **0.19 ms** | `python scripts/metrics.py` | Median of 20 runs (Python deterministic merge plus domain validation engine; times pure HLC ordering & log ingestion of 1,000 pre-signed events without cryptographic signature re-verification; signature verification is timed separately as 105.85 ms) |
 | **Verify 1,000 Event Signatures (Python)** | **105.85 ms** | `python scripts/metrics.py` | Median of 20 runs (Python `cryptography` C-ext) |
 | **Python Ed25519 Verify Latency (per cert)** | **0.1058 ms** | `python scripts/metrics.py` | Python `cryptography` C-extension |
 | **JS (Node/V8) Ed25519 Verify Latency (per cert)** | **3.5507 ms** | `python scripts/metrics.py` | Node v22 `performance.now()` microbenchmark |
@@ -26,7 +26,7 @@
 
 ## 🧪 Property-Based Testing Facts
 - **Test Suite**: `python -m pytest packages/protocol/python`
-- **Total Test Cases Executed**: 11 pytest functions passed (including 5 Hypothesis property-based test functions running 200 generated examples each = 1,000 generated event logs).
+- **Total Test Cases Executed**: 34 pytest functions passed (including 5 Hypothesis property-based test functions in `test_merge_hypothesis.py` running 200 generated examples each = 1,000 generated event logs).
 - **Algebraic Properties Verified**:
   1. Commutativity: `merge(A, B) == merge(B, A)`
   2. Associativity: `(A + B) + C == A + (B + C)`
@@ -37,7 +37,7 @@
 ---
 
 ## ⚠️ System Limitations List
-- **Demo Role Switcher (No Auth)**: Top navigation role selector is a demo toggle without password or OTP authentication.
+- **Demo Role Headers, Not Authentication**: API endpoints use demo role headers (`X-User-Role`) for role selection in testing/demo mode. Real authentication (passwords, OTP, OAuth/SAML) is not implemented.
 - **Client Storage Key Risks**: Learner private keys are stored in browser storage (`localStorage`/IndexedDB); clearing browser cache loses identity (no recovery flow).
 - **Sample Data & Rule-Based Search**: Employer search and Career Assistant use seeded sample data and rule-based retrieval.
 - **Un-tested Hardware Deployments**: Hub services have been validated locally on a laptop; physical Raspberry Pi 4/5 hardware with external Wi-Fi APs has not yet been benchmarked.

@@ -88,4 +88,4 @@ Let \(E\) be the set of valid events. The merge operation \(\oplus\) combines tw
 2. **Associative**: \((L_1 \oplus L_2) \oplus L_3 = L_1 \oplus (L_2 \oplus L_3)\)
 3. **Idempotent**: \(L_1 \oplus L_1 = L_1\)
 
-> **Note**: Property-based automated test suites (`packages/protocol/python/test_merge.py`) provide empirical test evidence of commutativity, associativity, idempotency, and zero event loss across forced disconnect simulations.
+> **Note**: Property-based automated test suites (`packages/protocol/python/test_merge_hypothesis.py`) provide empirical test evidence of commutativity, associativity, idempotency, and zero event loss across forced disconnect simulations.
