@@ -99,6 +99,15 @@ def init_db(db_path: str = HUB_DB_PATH):
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id TEXT PRIMARY KEY,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            role TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
     from packages.protocol.python.institutions import INSTITUTIONS_SEED
     for inst in INSTITUTIONS_SEED:
         cursor.execute("INSERT OR REPLACE INTO institutions (id, name, type, parent_id) VALUES (?, ?, ?, ?)",
@@ -367,6 +376,29 @@ def get_local_password(learner_id: str, db_path: str = HUB_DB_PATH) -> Optional[
     conn.close()
     return row[0] if row else None
 
+def save_user(user_id: str, username: str, password_hash: str, role: str, db_path: str = HUB_DB_PATH) -> bool:
+    init_db(db_path)
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            "INSERT INTO users (id, username, password_hash, role) VALUES (?, ?, ?, ?)",
+            (user_id, username, password_hash, role)
+        )
+        conn.commit()
+        return True
+    except sqlite3.IntegrityError:
+        return False
+    finally:
+        conn.close()
 
-
-
+def get_user_by_username(username: str, db_path: str = HUB_DB_PATH) -> Optional[Dict[str, Any]]:
+    init_db(db_path)
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, username, password_hash, role FROM users WHERE username = ?", (username,))
+    row = cursor.fetchone()
+    conn.close()
+    if row:
+        return {"id": row[0], "username": row[1], "password_hash": row[2], "role": row[3]}
+    return None

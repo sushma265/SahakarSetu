@@ -5,6 +5,8 @@ import hmac
 import hashlib
 import json
 from typing import List, Dict, Any, Optional
+import jwt
+from datetime import datetime, timedelta
 from fastapi import FastAPI, HTTPException, Query, Body, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -37,13 +39,21 @@ app.add_middleware(
 HUB_ID = os.environ.get("HUB_ID", "HUB_RPI_01")
 SECRET_KEY = "NCCT_SAHAKAR_SETU_SECRET_KEY_2026"
 
-def verify_role(x_user_role: Optional[str], allowed_roles: List[str]):
-    if not x_user_role:
-        raise HTTPException(status_code=401, detail="Authentication required: missing X-User-Role header")
+def verify_role(authorization: Optional[str], allowed_roles: List[str]):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Authentication required: missing or invalid Bearer token")
+    token = authorization.split(" ")[1]
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
+        x_user_role = payload.get("role")
+    except Exception as e:
+        raise HTTPException(status_code=401, detail=f"Invalid token: {str(e)}")
+
     if x_user_role not in ROLES:
         raise HTTPException(status_code=401, detail=f"Invalid role '{x_user_role}'")
     if x_user_role not in allowed_roles:
         raise HTTPException(status_code=403, detail=f"Role '{x_user_role}' does not have permission for this action")
+    return payload
 
 @app.on_event("startup")
 def startup_event():
@@ -76,13 +86,13 @@ class WorkflowTransitionReq(BaseModel):
     target_state: str
 
 @app.post("/api/programmes/workflow")
-def transition_workflow(req: WorkflowTransitionReq, x_user_role: Optional[str] = Header(None)):
+def transition_workflow(req: WorkflowTransitionReq, authorization: Optional[str] = Header(None)):
     if req.target_state == "advisory_review":
-        verify_role(x_user_role, ["trainer", "institute_director", "ncct_admin"])
+        verify_role(authorization, ["trainer", "institute_director", "ncct_admin"])
     elif req.target_state == "approved":
-        verify_role(x_user_role, ["advisory_member", "institute_director", "ncct_admin"])
+        verify_role(authorization, ["advisory_member", "institute_director", "ncct_admin"])
     else:
-        verify_role(x_user_role, ["ncct_admin", "institute_director"])
+        verify_role(authorization, ["ncct_admin", "institute_director"])
         
     ok = update_programme_workflow(req.programme_id, req.target_state)
     if not ok:
@@ -96,8 +106,8 @@ class CreateNominationReq(BaseModel):
     programme_id: str
 
 @app.post("/api/nominations")
-def create_nomination(req: CreateNominationReq, x_user_role: Optional[str] = Header(None)):
-    verify_role(x_user_role, ["sponsoring_org", "ncct_admin"])
+def create_nomination(req: CreateNominationReq, authorization: Optional[str] = Header(None)):
+    verify_role(authorization, ["sponsoring_org", "ncct_admin"])
     nom_id = generate_uuidv7()
     nom_data = {
         "id": nom_id,
@@ -119,8 +129,8 @@ class NominationDecisionReq(BaseModel):
     decision: str  # "accepted" or "rejected"
 
 @app.post("/api/nominations/{nom_id}/decision")
-def nomination_decision(nom_id: str, req: NominationDecisionReq, x_user_role: Optional[str] = Header(None)):
-    verify_role(x_user_role, ["institute_director", "ncct_admin"])
+def nomination_decision(nom_id: str, req: NominationDecisionReq, authorization: Optional[str] = Header(None)):
+    verify_role(authorization, ["institute_director", "ncct_admin"])
     if req.decision not in ["accepted", "rejected"]:
         raise HTTPException(status_code=400, detail="Decision must be 'accepted' or 'rejected'")
     ok = update_nomination_status(nom_id, req.decision)
@@ -196,8 +206,8 @@ def list_quarantined_queue():
     return {"quarantined_events": get_quarantined_events()}
 
 @app.post("/api/admin/quarantine/{event_id}/approve")
-def approve_quarantined(event_id: str, x_user_role: Optional[str] = Header(None)):
-    verify_role(x_user_role, ["institute_director", "ncct_admin"])
+def approve_quarantined(event_id: str, authorization: Optional[str] = Header(None)):
+    verify_role(authorization, ["institute_director", "ncct_admin"])
     from services.hub.db import update_quarantined_status, save_event
     ev = update_quarantined_status(event_id, "APPROVED")
     if not ev:
@@ -207,8 +217,8 @@ def approve_quarantined(event_id: str, x_user_role: Optional[str] = Header(None)
     return {"status": "approved", "event_id": event_id}
 
 @app.post("/api/admin/quarantine/{event_id}/reject")
-def reject_quarantined(event_id: str, x_user_role: Optional[str] = Header(None)):
-    verify_role(x_user_role, ["institute_director", "ncct_admin"])
+def reject_quarantined(event_id: str, authorization: Optional[str] = Header(None)):
+    verify_role(authorization, ["institute_director", "ncct_admin"])
     from services.hub.db import update_quarantined_status
     ev = update_quarantined_status(event_id, "REJECTED")
     if not ev:
@@ -224,8 +234,8 @@ class IssueRosterReq(BaseModel):
     learner_ids: List[str]
 
 @app.post("/api/roster/issue")
-def issue_roster_package(req: IssueRosterReq, x_user_role: Optional[str] = Header(None)):
-    verify_role(x_user_role, ["institute_director", "ncct_admin", "trainer"])
+def issue_roster_package(req: IssueRosterReq, authorization: Optional[str] = Header(None)):
+    verify_role(authorization, ["institute_director", "ncct_admin", "trainer"])
     from services.hub.db import save_enrolment_code_hash
     codes = {}
     for l_id in req.learner_ids:
@@ -262,8 +272,8 @@ class KeyReboundReq(BaseModel):
     trainer_id: str
 
 @app.post("/api/keys/rebound")
-def execute_key_rebound(req: KeyReboundReq, x_user_role: Optional[str] = Header(None)):
-    verify_role(x_user_role, ["trainer", "institute_director", "ncct_admin"])
+def execute_key_rebound(req: KeyReboundReq, authorization: Optional[str] = Header(None)):
+    verify_role(authorization, ["trainer", "institute_director", "ncct_admin"])
     
     rebound_ev = {
         "id": generate_uuidv7(),
@@ -294,9 +304,9 @@ class PrepareHubReq(BaseModel):
     programme_id: str
 
 @app.post("/api/hub/prepare")
-def prepare_field_hub(req: PrepareHubReq, x_user_role: Optional[str] = Header(None)):
+def prepare_field_hub(req: PrepareHubReq, authorization: Optional[str] = Header(None)):
     """Downloads approved programme package while online and verifies preparation checklist."""
-    verify_role(x_user_role, ["trainer", "institute_director", "ncct_admin"])
+    verify_role(authorization, ["trainer", "institute_director", "ncct_admin"])
     
     checklist = {
         "content_packs": {"downloaded": True, "count": 3, "label": "PACS Operations & DFL Content Packs"},
@@ -484,3 +494,46 @@ async def ai_draft_pdf(file: UploadFile = File(...), course_id: str = Query("dfl
         raise HTTPException(status_code=422, detail="No extractable text found in uploaded PDF")
     return generate_draft_from_text(text, course_id=course_id)
 
+
+class SignupReq(BaseModel):
+    username: str
+    password: str
+    role: str
+    
+class LoginReq(BaseModel):
+    username: str
+    password: str
+
+@app.post("/api/auth/signup")
+def signup(req: SignupReq):
+    if req.role not in ROLES:
+        raise HTTPException(status_code=400, detail=f"Invalid role. Must be one of {ROLES}")
+    from services.hub.db import save_user
+    from packages.protocol.python.auth import hash_password_local
+    user_id = generate_uuidv7()
+    pwd_hash, _ = hash_password_local(req.password)
+    ok = save_user(user_id, req.username, pwd_hash, req.role)
+    if not ok:
+        raise HTTPException(status_code=400, detail="Username already exists")
+    log_audit("USER_SIGNUP", f"User {req.username} signed up with role {req.role}")
+    return {"status": "success", "user_id": user_id}
+
+@app.post("/api/auth/login")
+def login(req: LoginReq):
+    from services.hub.db import get_user_by_username
+    from packages.protocol.python.auth import verify_password_local
+    user = get_user_by_username(req.username)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    if not verify_password_local(req.password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    payload = {
+        "sub": user["id"],
+        "username": user["username"],
+        "role": user["role"],
+        "exp": datetime.utcnow() + timedelta(days=30)
+    }
+    token = jwt.encode(payload, SECRET_KEY, algorithm="HS256")
+    log_audit("USER_LOGIN", f"User {req.username} logged in")
+    return {"status": "success", "token": token, "role": user["role"], "user_id": user["id"], "username": user["username"]}

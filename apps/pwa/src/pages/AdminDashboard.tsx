@@ -67,7 +67,7 @@ export const AdminDashboard: React.FC = () => {
     try {
       await fetch(`http://localhost:8000/api/admin/quarantine/${eventId}/approve`, {
         method: 'POST',
-        headers: { 'X-User-Role': 'admin' }
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('sahakar_token')}` }
       });
     } catch (e) {}
     setQuarantinedEvents(prev => prev.map(ev => ev.id === eventId ? { ...ev, status: 'APPROVED' } : ev));
@@ -77,7 +77,7 @@ export const AdminDashboard: React.FC = () => {
     try {
       await fetch(`http://localhost:8000/api/admin/quarantine/${eventId}/reject`, {
         method: 'POST',
-        headers: { 'X-User-Role': 'admin' }
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('sahakar_token')}` }
       });
     } catch (e) {}
     setQuarantinedEvents(prev => prev.map(ev => ev.id === eventId ? { ...ev, status: 'REJECTED' } : ev));

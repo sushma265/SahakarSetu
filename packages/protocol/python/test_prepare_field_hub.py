@@ -1,4 +1,11 @@
 from fastapi.testclient import TestClient
+
+import jwt
+def get_auth_headers(role: str):
+    from services.hub.main import SECRET_KEY
+    token = jwt.encode({"role": role}, SECRET_KEY, algorithm="HS256")
+    return {"Authorization": f"Bearer {token}"}
+
 from services.hub.main import app as hub_app
 from packages.protocol.python.crypto import generate_key_pair, sign_event, HLC, generate_uuidv7
 from packages.protocol.python.events import EventType
@@ -7,7 +14,7 @@ client = TestClient(hub_app)
 
 def test_prepare_field_hub_flow_and_full_offline_day():
     # Step 1: Online Preparation
-    prep_res = client.post("/api/hub/prepare", json={"programme_id": "prog_mdp_pacs"}, headers={"X-User-Role": "trainer"})
+    prep_res = client.post("/api/hub/prepare", json={"programme_id": "prog_mdp_pacs"}, headers=get_auth_headers("trainer"))
     assert prep_res.status_code == 200
     data = prep_res.json()
     assert data["status"] == "ready_for_offline_operation"

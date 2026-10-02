@@ -1,5 +1,12 @@
 import pytest
 from fastapi.testclient import TestClient
+
+import jwt
+def get_auth_headers(role: str):
+    from services.hub.main import SECRET_KEY
+    token = jwt.encode({"role": role}, SECRET_KEY, algorithm="HS256")
+    return {"Authorization": f"Bearer {token}"}
+
 from services.hub.main import app as hub_app
 from packages.protocol.python.auth import (
     hash_password_local, verify_password_local, hash_enrolment_code, check_rate_limit
@@ -20,7 +27,7 @@ def test_single_use_enrolment_codes():
     assert len(h_code) == 64  # SHA-256 hex
     
     # Issue roster via endpoint
-    res = client.post("/api/roster/issue", json={"learner_ids": ["learner_test_01"]}, headers={"X-User-Role": "trainer"})
+    res = client.post("/api/roster/issue", json={"learner_ids": ["learner_test_01"]}, headers=get_auth_headers("trainer"))
     assert res.status_code == 200
     issued_code = res.json()["roster_package"]["enrolment_codes"]["learner_test_01"]
     
@@ -39,7 +46,7 @@ def test_trainer_key_rebound():
         "learner_id": "learner_1",
         "new_public_key": "11223344556677889900aabbccddeeff11223344556677889900aabbccddeeff",
         "trainer_id": "trainer_lead_01"
-    }, headers={"X-User-Role": "trainer"})
+    }, headers=get_auth_headers("trainer"))
     assert res.status_code == 200
     assert res.json()["status"] == "success"
     assert "event_id" in res.json()

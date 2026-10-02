@@ -16,11 +16,35 @@ import { OfflineVerifyPage } from './pages/OfflineVerifyPage';
 import { BenchmarkPage } from './pages/BenchmarkPage';
 import { CareerAssistant } from './pages/CareerAssistant';
 import { RoadmapPages } from './pages/RoadmapPages';
+import { AuthPage } from './pages/AuthPage';
 
 import { LanguageProvider } from './i18n/LanguageContext';
 
 export const AppContent: React.FC = () => {
-  const [currentRole, setCurrentRole] = useState('trainee');
+  const [token, setToken] = useState(localStorage.getItem('sahakar_token') || '');
+  const [currentRole, setCurrentRole] = useState(localStorage.getItem('sahakar_role') || 'trainee');
+  const [userId, setUserId] = useState(localStorage.getItem('sahakar_userId') || '');
+  const [username, setUsername] = useState(localStorage.getItem('sahakar_username') || '');
+  
+  const handleLogin = (newToken: string, newRole: string, newUserId: string, newUsername: string) => {
+    localStorage.setItem('sahakar_token', newToken);
+    localStorage.setItem('sahakar_role', newRole);
+    localStorage.setItem('sahakar_userId', newUserId);
+    localStorage.setItem('sahakar_username', newUsername);
+    setToken(newToken);
+    setCurrentRole(newRole);
+    setUserId(newUserId);
+    setUsername(newUsername);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('sahakar_token');
+    localStorage.removeItem('sahakar_role');
+    localStorage.removeItem('sahakar_userId');
+    localStorage.removeItem('sahakar_username');
+    setToken('');
+  };
+
   const [syncStatus, setSyncStatus] = useState<SyncStatus>({
     isOnline: true,
     hubUrl: 'http://localhost:8000',
@@ -161,12 +185,17 @@ export const AppContent: React.FC = () => {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      {!token ? (
+        <AuthPage onLogin={handleLogin} />
+      ) : (
+        <>
       <Navbar
         currentRole={currentRole}
         onSelectRole={setCurrentRole}
         syncStatus={syncStatus}
         onToggleNetwork={handleToggleNetwork}
         onTriggerSync={handleTriggerSync}
+        onLogout={handleLogout}
       />
 
       <SyncStatusBanner
@@ -204,6 +233,8 @@ export const AppContent: React.FC = () => {
           Treating training as a verifiable, offline-creatable EVENT RECORD. Ed25519 Cryptographic Security.
         </div>
       </footer>
+        </>
+      )}
     </div>
   );
 };

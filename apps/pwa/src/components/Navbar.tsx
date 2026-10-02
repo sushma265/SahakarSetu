@@ -9,6 +9,7 @@ interface NavbarProps {
   syncStatus: SyncStatus;
   onToggleNetwork: () => void;
   onTriggerSync: () => void;
+  onLogout?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -16,7 +17,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSelectRole,
   syncStatus,
   onToggleNetwork,
-  onTriggerSync
+  onTriggerSync,
+  onLogout
 }) => {
   const { lang, setLang, t } = useLanguage();
 
@@ -156,6 +158,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <RefreshCw size={16} className={syncStatus.syncing ? 'spin' : ''} />
           </button>
+
+          {onLogout && (
+            <button
+              onClick={onLogout}
+              className="btn-secondary"
+              style={{ height: '36px', padding: '0 0.75rem', fontSize: '0.875rem' }}
+            >
+              Logout
+            </button>
+          )}
         </div>
       </div>
     </header>
