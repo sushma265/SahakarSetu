@@ -1,4 +1,4 @@
-﻿import sqlite3
+import sqlite3
 import json
 import os
 from typing import List, Dict, Any, Optional
@@ -100,8 +100,6 @@ def init_db(db_path: str = CLOUD_DB_PATH):
     ''')
 
     os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
-    conn, db_type = connect_db()
-    cursor = DBCursor(conn, db_type)
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS events (
         id TEXT PRIMARY KEY,
