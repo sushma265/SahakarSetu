@@ -92,3 +92,73 @@ npm run dev:pwa
 - **Hardware Testing:** While the PWA offline mode works, this has not been fully field-tested on a real phone connecting to a physical Raspberry Pi hub Wi-Fi access point.
 - **Authentication:** Password hashing uses PBKDF2-HMAC-SHA256 (600,000 iterations) to avoid external C dependencies during the demo. 
 - **Sample Data:** The application is loaded with generated sample data. The hosted demo contains no real NCCT data.
+
+---
+
+## 6. Detailed Role Workflows
+
+### NCCT Admin
+- **Role Purpose:** System-wide authority over institutes, programmes, and global configurations.
+- **Workflow:**
+  - **Program Management:** Creates and publishes central Management Development Programmes (MDPs) and certification standards.
+  - **Institute Oversight:** Approves newly registered Institute Directors and allocates training capacity.
+  - **Sync Health & Quarantine Management:** Monitors global Sync Health across all field hubs. Resolves `QUARANTINED` events (e.g., late attendance scans, invalid signatures) by reviewing them and selecting "Approve" (forces ingestion) or "Reject" (discards the invalid event).
+  - **Analytics:** Accesses high-level projections for national training impact.
+
+### Institute Director
+- **Role Purpose:** Manages training execution at a specific regional institute (e.g., RICM, VAMNICOM).
+- **Workflow:**
+  - **Trainer Management:** Approves pending trainer registrations.
+  - **Scheduling:** Schedules specific instances of NCCT-approved programmes at various field locations.
+  - **Hub Assignment:** Authorizes Field Hubs (like Raspberry Pis) to conduct offline sessions.
+  - **Local Oversight:** Tracks progress of batches executed under their institute's purview. Approves/Rejects trainee certificates if manual review is flagged.
+
+### Trainer
+- **Role Purpose:** On-the-ground facilitator for offline training sessions.
+- **Workflow:**
+  - **Preparation (Online):** Connects the Field Hub to the internet before travel. Hits `/api/hub/prepare` to download the specific offline content pack, learner roster, and required cryptographic keys for a scheduled batch.
+  - **Execution (Offline):** Travels to remote village (e.g., PACS). Sets up the Field Hub Wi-Fi. Facilitates the session locally.
+  - **Attendance & Overrides:** Scans trainee attendance and optionally approves key-rebinding if a trainee loses their device credentials.
+  - **Sync (Online):** Upon returning to internet connectivity, triggers the sync to push all locally signed event logs up to the Institute Node and Cloud.
+
+### Trainee
+- **Role Purpose:** The primary learner participating in NCCT programmes.
+- **Workflow:**
+  - **Registration & Setup:** Connects to the local Field Hub Wi-Fi at the training venue. Uses a single-use provisioning code to securely set up their local account.
+  - **Offline Learning:** Accesses the course material, watches videos, and completes interactive assessments served 100% locally from the Field Hub.
+  - **Progress Tracking:** Submits quizzes and attendance markers. All actions are cryptographically signed locally as events (e.g., `LESSON_COMPLETED`, `ATTENDANCE_SCANNED`).
+  - **Certification:** Earns a verifiable offline certificate (Skill Passport) upon fulfilling all programme criteria.
+
+### Employer & Sponsoring Organisation
+- **Role Purpose:** External entities validating the skills and completion records of trainees.
+- **Workflow:**
+  - **Search & Hire:** Searches for potential hires based on validated skill passports (only if the trainee has granted explicit consent).
+  - **Verification:** Uses the decentralized validation tool to verify cryptographic signatures on a candidate's certificate. The tool flags tampered records without relying on continuous central server lookups.
+
+---
+
+## 7. In-Depth Architecture and Working Mechanics
+
+SahakarSetu is built on a distributed, offline-first architecture to address connectivity challenges in rural India.
+
+### Dual-Service Architecture
+The platform is split into two distinct, symmetric services:
+1. **The Cloud / Institute Node (`services/cloud`)**: The central authority hosted on the internet (e.g., NCCT datacenters). It holds the master state, processes quarantine queues, and provides global analytics.
+2. **The Field Hub (`services/hub`)**: A portable edge server (e.g., Raspberry Pi) deployed to villages. It acts as an autonomous local cloud, serving the progressive web app (PWA) and API without internet.
+
+### Event Sourcing & Hybrid Logical Clocks (HLC)
+State is not mutated directly via CRUD operations. Instead, every action is an **Event Log**.
+- **Cryptographic Signatures:** Every event (attendance, quiz completion) is signed using Ed25519 cryptography at the source.
+- **HLC Timestamps:** To guarantee strict ordering without a synchronized internet clock, the system uses Hybrid Logical Clocks. This ensures causality is preserved even when devices are disconnected for weeks.
+- **Append-Only Logs:** Event logs are strictly append-only. They are accumulated in local SQLite Write-Ahead Logs (`WAL`) configured with `synchronous = FULL` to guarantee durability against power failures in rural areas.
+
+### Synchronization & Domain Validation
+When a Field Hub regains internet access, it initiates a **Periodic Sync**.
+- **Idempotent Merge:** The Cloud Node ingests the event payload. The sync is idempotent, meaning duplicate sync attempts will gracefully ignore already-processed events.
+- **Domain Validation Engine:** During ingestion, the Cloud Node runs strict validation rules (e.g., "Did this attendance scan occur within the scheduled 3-day window?"). 
+- **Quarantine Queue:** If an event violates a domain rule (e.g., delayed scan, tampering), it is not discarded immediately. It is placed in a `QUARANTINED` state. It will not reflect in the trainee's progress until an NCCT Admin manually reviews and forces the approval.
+
+### Authentication & Zero-Knowledge Provisioning
+- **Local Hashing:** The Cloud never knows a trainee's password. Password hashes (`PBKDF2-HMAC-SHA256` with 600,000 iterations) are generated and stored exclusively on the Field Hub during offline provisioning.
+- **Single-Use Codes:** Trainees are provisioned using secure, one-time enrollment codes. 
+- **Role-Based Access Control (RBAC):** All endpoints are secured behind standard JWT Bearer token authentication, which deeply integrates with server-side role validation to restrict high-privilege actions (like Admin approvals) to authorized accounts.
