@@ -506,6 +506,8 @@ class LoginReq(BaseModel):
 
 @app.post("/api/auth/signup")
 def signup(req: SignupReq):
+    if len(req.password) < 8:
+        raise HTTPException(status_code=400, detail="Password must be at least 8 characters long")
     if req.role not in ROLES:
         raise HTTPException(status_code=400, detail=f"Invalid role. Must be one of {ROLES}")
     from services.hub.db import save_user

@@ -434,6 +434,8 @@ SECRET_KEY = "NCCT_SAHAKAR_SETU_SECRET_KEY_2026"
 
 @app.post("/api/auth/signup")
 def signup(req: SignupReq):
+    if len(req.password) < 8:
+        raise HTTPException(status_code=400, detail="Password must be at least 8 characters long")
     if req.role not in ROLES:
         raise HTTPException(status_code=400, detail=f"Invalid role. Must be one of {ROLES}")
     from services.cloud.db import save_user

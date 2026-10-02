@@ -151,8 +151,8 @@ export const AppContent: React.FC = () => {
     const l1 = await db.learners.get('learner_1');
     if (!l1) {
       await db.learners.put({
-        learner_id: 'learner_1',
-        name: 'Ramesh Kumar',
+        learner_id: userId || 'learner_1',
+        name: username || 'Ramesh Kumar',
         phone: '+919876543210',
         institution_id: 'RICM Chandigarh',
         public_key: '9cf27170fa4d173d1f3b0631efb702ec947dfedfbfa2efd9dd9be117565d70f0',
@@ -166,7 +166,7 @@ export const AppContent: React.FC = () => {
         'prog_ncct_01',
         EventType.LEARNER_REGISTERED,
         {
-          name: 'Ramesh Kumar',
+          name: username || 'Ramesh Kumar',
           phone: '+919876543210',
           institution_id: 'RICM Chandigarh',
           public_key: '9cf27170fa4d173d1f3b0631efb702ec947dfedfbfa2efd9dd9be117565d70f0'

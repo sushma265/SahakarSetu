@@ -20,6 +20,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLogin }) => {
     setError('');
     setLoading(true);
 
+    if (!isLogin && password.length < 8) {
+      setError('Password must be at least 8 characters long');
+      setLoading(false);
+      return;
+    }
+
+
     try {
       const endpoint = isLogin ? '/api/auth/login' : '/api/auth/signup';
       const payload = isLogin ? { username, password } : { username, password, role };

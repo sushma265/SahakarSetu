@@ -65,50 +65,23 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Role Switcher Navigation Tabs */}
-        <nav style={{ display: 'flex', gap: '0.25rem', overflowX: 'auto', paddingBottom: '2px' }}>
-          <button
-            className={currentRole === 'trainee' ? 'btn-primary' : 'btn-secondary'}
-            onClick={() => onSelectRole('trainee')}
-            style={{ height: '40px', minHeight: '40px', padding: '0 0.75rem', fontSize: '0.875rem' }}
-          >
-            <UserCheck size={16} style={{ marginRight: '4px' }} /> {t('trainee_tab')}
-          </button>
-          <button
-            className={currentRole === 'trainer' ? 'btn-primary' : 'btn-secondary'}
-            onClick={() => onSelectRole('trainer')}
-            style={{ height: '40px', minHeight: '40px', padding: '0 0.75rem', fontSize: '0.875rem' }}
-          >
-            <BookOpen size={16} style={{ marginRight: '4px' }} /> {t('trainer_tab')}
-          </button>
-          <button
-            className={currentRole === 'institution' ? 'btn-primary' : 'btn-secondary'}
-            onClick={() => onSelectRole('institution')}
-            style={{ height: '40px', minHeight: '40px', padding: '0 0.75rem', fontSize: '0.875rem' }}
-          >
-            <Building2 size={16} style={{ marginRight: '4px' }} /> {t('hub_tab')}
-          </button>
-          <button
-            className={currentRole === 'admin' ? 'btn-primary' : 'btn-secondary'}
-            onClick={() => onSelectRole('admin')}
-            style={{ height: '40px', minHeight: '40px', padding: '0 0.75rem', fontSize: '0.875rem' }}
-          >
-            <BarChart3 size={16} style={{ marginRight: '4px' }} /> {t('admin_tab')}
-          </button>
-          <button
-            className={currentRole === 'employer' ? 'btn-primary' : 'btn-secondary'}
-            onClick={() => onSelectRole('employer')}
-            style={{ height: '40px', minHeight: '40px', padding: '0 0.75rem', fontSize: '0.875rem' }}
-          >
-            <Briefcase size={16} style={{ marginRight: '4px' }} /> {t('employer_tab')}
-          </button>
-          <button
-            className={currentRole === 'verify' ? 'btn-primary' : 'btn-secondary'}
-            onClick={() => onSelectRole('verify')}
-            style={{ height: '40px', minHeight: '40px', padding: '0 0.75rem', fontSize: '0.875rem' }}
-          >
-            <FileCheck size={16} style={{ marginRight: '4px' }} /> {t('verify_tab')}
-          </button>
+        
+        {/* Role Display */}
+        <nav style={{ display: 'flex', gap: '0.25rem', overflowX: 'auto', paddingBottom: '2px', alignItems: 'center' }}>
+          <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-muted)' }}>Logged in as:</span>
+          <span style={{ 
+            backgroundColor: 'var(--primary-color)', 
+            color: 'white', 
+            padding: '4px 12px', 
+            borderRadius: '20px', 
+            fontSize: '0.875rem', 
+            fontWeight: 'bold',
+            textTransform: 'uppercase'
+          }}>
+            {currentRole}
+          </span>
         </nav>
+
 
         {/* Controls: Language Switcher + Network & Sync */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>

@@ -78,3 +78,9 @@ npm run dev:pwa
 ## 5. Prototype Notice & System Limitations
 > **Prototype Statement**: SahakarSetu is a **prototype developed for SIH26087 (not an official NCCT system)**.
 > **Authentication Notice**: The prototype implements a fully functional offline-first server-side authentication layer (JWT tokens, Argon2id/PBKDF2 mockups) suitable for demonstration. User sessions strictly enforce backend Role-Based Access Control (RBAC) via standard `Authorization: Bearer` headers. All API endpoints require valid, signed session tokens to proceed.
+
+## Limitations (Prototype Constraints)
+- **Role Enforcement:** The current backend verifies JWT tokens, but deep granular API-level RBAC is limited; roles are primarily "demo role views" on the frontend.
+- **Hardware Testing:** While the PWA offline mode works, this has not been fully field-tested on a real phone connecting to a physical Raspberry Pi hub Wi-Fi access point.
+- **Authentication:** Password hashing uses PBKDF2-HMAC-SHA256 mimicking Argon2id to avoid external C dependencies during the demo. 
+- **Sample Data:** The application is loaded with generated sample data. The hosted demo contains no real NCCT data.
