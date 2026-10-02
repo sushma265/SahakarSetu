@@ -1,0 +1,211 @@
+{
+ "canonical": {
+  "input": {
+   "b": [
+    1,
+    {
+     "z": "हिन्दी",
+     "a": null
+    }
+   ],
+   "a": true
+  },
+  "expected": "{\"a\":true,\"b\":[1,{\"a\":null,\"z\":\"हिन्दी\"}]}"
+ },
+ "key": {
+  "seed": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "pub": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+  "learner_id": "ln_Vkdap1RjR0wChd9dvyvKtz"
+ },
+ "raw_sig": {
+  "msg": "hello",
+  "sig": "4af8qUqDUSeIW5ni66cz1u5b9dxGPtg4Xrbx3KoRF8DxUXUKEPRvWzeWqRIDV49wLIXGfDNLVomlFihNSZ9xDw"
+ },
+ "events": [
+  {
+   "id": "00000000-0000-7000-8000-000000000000",
+   "device_id": "dev-a",
+   "learner_id": "ln_Vkdap1RjR0wChd9dvyvKtz",
+   "programme_id": "prog1",
+   "type": "LEARNER_REGISTERED",
+   "payload": {
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "display_name": "Asha",
+    "institution_id": "inst1"
+   },
+   "hlc": "0000000001000-00000-dev-a",
+   "sig": "zIic859uDWL_b7jpnb0XWMFeK7r377wUhVYu_-Xl1cUhAHq9B3j7No8N0V5Ft-9-CLkijttVg213xmNhB2W6DA"
+  },
+  {
+   "id": "00000000-0000-7000-8000-000000000001",
+   "device_id": "dev-a",
+   "learner_id": "ln_Vkdap1RjR0wChd9dvyvKtz",
+   "programme_id": "prog1",
+   "type": "LESSON_COMPLETED",
+   "payload": {
+    "course_id": "c1",
+    "lesson_id": "l1",
+    "pct": 50
+   },
+   "hlc": "0000000001001-00000-dev-a",
+   "sig": "G9UPXXagwZvI3r_SwNBaLEDcZ748JISXXsIDjkegwo_YMGALa5VXDcBkvu4S1AJGCvX3dmLi0nMfaRyfLQ0jDw"
+  },
+  {
+   "id": "00000000-0000-7000-8000-000000000002",
+   "device_id": "dev-a",
+   "learner_id": "ln_Vkdap1RjR0wChd9dvyvKtz",
+   "programme_id": "prog1",
+   "type": "LESSON_COMPLETED",
+   "payload": {
+    "course_id": "c1",
+    "lesson_id": "l1",
+    "pct": 100
+   },
+   "hlc": "0000000001002-00000-dev-a",
+   "sig": "EL30Dl2cQqECT8BFWip8xCY7AYTj6KgnrhR-75XEJR78IcAHHBd4v3FWZrjb-D2WMPH4nI9ZQW8GVg1W6iLzCg"
+  },
+  {
+   "id": "00000000-0000-7000-8000-000000000003",
+   "device_id": "dev-a",
+   "learner_id": "ln_Vkdap1RjR0wChd9dvyvKtz",
+   "programme_id": "prog1",
+   "type": "QUIZ_ATTEMPT",
+   "payload": {
+    "course_id": "c1",
+    "quiz_id": "q",
+    "score_bp": 4000
+   },
+   "hlc": "0000000001003-00000-dev-a",
+   "sig": "8dphz-jb9_8HRYmIsBhCbgFS3xnOi3fENpYiSfFneLBOjqV62uGvCu4uMT_LJ4vlkUvaHDUN1nIkelrhjyF0Bg"
+  },
+  {
+   "id": "00000000-0000-7000-8000-000000000004",
+   "device_id": "dev-a",
+   "learner_id": "ln_Vkdap1RjR0wChd9dvyvKtz",
+   "programme_id": "prog1",
+   "type": "QUIZ_ATTEMPT",
+   "payload": {
+    "course_id": "c1",
+    "quiz_id": "q",
+    "score_bp": 8000
+   },
+   "hlc": "0000000001004-00000-dev-a",
+   "sig": "PwWd5fwpHs-pKwDqCK-NbGp4Vp0TkkpYwb3zJ1IF8yYFMCgeMvJMus-yGVZgVvA9yYtP_oWMtO-azTIcri71Dg"
+  },
+  {
+   "id": "00000000-0000-7000-8000-000000000005",
+   "device_id": "dev-a",
+   "learner_id": "ln_Vkdap1RjR0wChd9dvyvKtz",
+   "programme_id": "prog1",
+   "type": "ATTENDANCE_MARKED",
+   "payload": {
+    "session_id": "s1",
+    "code": "AAAA1111",
+    "method": "qr"
+   },
+   "hlc": "0000000001005-00000-dev-a",
+   "sig": "TczkY7NcEgMT_t0VjLcZ7K0-xfVtPYwu9Z8zSZ_ZPbVRO2P1wmjek7du0CpbBqP5tKCpcz2HLfktBNqMyWB7CA"
+  },
+  {
+   "id": "00000000-0000-7000-8000-000000000006",
+   "device_id": "dev-b",
+   "learner_id": "ln_Vkdap1RjR0wChd9dvyvKtz",
+   "programme_id": "prog1",
+   "type": "ATTENDANCE_MARKED",
+   "payload": {
+    "session_id": "s1",
+    "code": "BBBB2222",
+    "method": "manual"
+   },
+   "hlc": "0000000001006-00000-dev-b",
+   "sig": "hQjptCU7MsJDAvFD5j2Qk1HzjsnidnwB5sJNtE0Fybw8sOmad4e1u6Md7cGS5Cmzsl2GC9yLvs_4L1DuUxm0Cg"
+  },
+  {
+   "id": "00000000-0000-7000-8000-000000000007",
+   "device_id": "dev-a",
+   "learner_id": "ln_Vkdap1RjR0wChd9dvyvKtz",
+   "programme_id": "prog1",
+   "type": "PROFILE_UPDATED",
+   "payload": {
+    "fields": {
+     "city": "Guntur",
+     "name_visible": false
+    }
+   },
+   "hlc": "0000000001007-00000-dev-a",
+   "sig": "2cffY6BRXOHioLa1dc4V4-yyAkr-dbEHYVKdHx9BmrCS4nR72cCpoqJUwSbrC0PMB880tw5zAdAHB9ntNMAOAg"
+  },
+  {
+   "id": "00000000-0000-7000-8000-000000000008",
+   "device_id": "dev-b",
+   "learner_id": "ln_Vkdap1RjR0wChd9dvyvKtz",
+   "programme_id": "prog1",
+   "type": "PROFILE_UPDATED",
+   "payload": {
+    "fields": {
+     "city": "Vijayawada"
+    }
+   },
+   "hlc": "0000000001008-00000-dev-b",
+   "sig": "KEnE4hQYul2RtlkgZnmVq5ECbp_RrvDBg_I_01-CWV-MN9Xdg4NtBzsvtfvXRW0YyA_37C_IS8Q_4ldfwt9JCQ"
+  },
+  {
+   "id": "00000000-0000-7000-8000-000000000009",
+   "device_id": "dev-a",
+   "learner_id": "ln_Vkdap1RjR0wChd9dvyvKtz",
+   "programme_id": "prog1",
+   "type": "CERT_REQUESTED",
+   "payload": {
+    "course_id": "c1"
+   },
+   "hlc": "0000000001009-00000-dev-a",
+   "sig": "kZsgBZv1zt-5y1DKKlV2MyR_RtSeCyhYm8OOZUQtCkBa4M2E1ylTocgwPdzu-Sbv6MPgUv5gAwNw0C_W1yqxAw"
+  }
+ ],
+ "projection": {
+  "learners": {
+   "ln_Vkdap1RjR0wChd9dvyvKtz": {
+    "profile": {
+     "display_name": "Asha",
+     "institution_id": "inst1",
+     "city": "Vijayawada",
+     "name_visible": false
+    },
+    "pubkey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "lessons": {
+     "c1|l1": 100
+    },
+    "quiz": {
+     "c1": {
+      "attempts": 2,
+      "best_bp": 8000
+     }
+    },
+    "attendance": {
+     "s1": {
+      "event_id": "00000000-0000-7000-8000-000000000005",
+      "hlc": "0000000001005-00000-dev-a",
+      "device_id": "dev-a"
+     }
+    },
+    "cert_requests": [
+     "c1"
+    ]
+   }
+  },
+  "conflicts": [
+   {
+    "learner_id": "ln_Vkdap1RjR0wChd9dvyvKtz",
+    "session_id": "s1",
+    "kept": "00000000-0000-7000-8000-000000000005",
+    "others": [
+     "00000000-0000-7000-8000-000000000006"
+    ],
+    "reason": "differing_claims"
+   }
+  ]
+ },
+ "hlc": {
+  "fmt": "1700000000000-00007-dev-a"
+ }
+}

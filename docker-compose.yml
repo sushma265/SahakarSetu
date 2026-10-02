@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  hub:
+    build:
+      context: .
+      dockerfile: services/hub/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - HUB_ID=HUB_RPI_01
+      - HUB_DB_PATH=/data/hub_data.db
+    volumes:
+      - hub_data:/data
+
+  cloud:
+    build:
+      context: .
+      dockerfile: services/cloud/Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      - CLOUD_DB_PATH=/data/cloud_data.db
+    volumes:
+      - cloud_data:/data
+
+  pwa:
+    build:
+      context: ./apps/pwa
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - hub
+      - cloud
+
+volumes:
+  hub_data:
+  cloud_data:

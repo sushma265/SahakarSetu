@@ -1,0 +1,27 @@
+{
+  "name": "sahakar-setu-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-first training record platform for SIH26087 (NCCT, Ministry of Cooperation)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:pwa": "npm --prefix apps/pwa run dev",
+    "build:pwa": "npm --prefix apps/pwa run build",
+    "test:protocol": "pytest packages/protocol/python",
+    "start:hub": "python -m uvicorn services.hub.main:app --port 8000 --reload",
+    "start:cloud": "python -m uvicorn services.cloud.main:app --port 8001 --reload",
+    "seed": "python scripts/seed.py",
+    "simulate": "python scripts/simulate_offline.py",
+    "metrics": "python scripts/metrics.py"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  },
+  "dependencies": {
+    "@noble/curves": "^1.9.0",
+    "@noble/hashes": "^1.8.0"
+  }
+}
