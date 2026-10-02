@@ -1,4 +1,4 @@
-import sqlite3
+﻿import sqlite3
 import json
 import os
 from typing import List, Dict, Any, Optional
@@ -14,7 +14,7 @@ def get_conn():
     return sqlite3.connect(CLOUD_DB_PATH), "sqlite"
 
 def execute_query(conn, db_type, query, params=(), commit=False):
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     if db_type == "postgres":
         query = query.replace("?", "%s")
         # Very naive translation for INSERT OR REPLACE
@@ -88,7 +88,7 @@ def connect_db(db_path=None):
 def init_db(db_path: str = CLOUD_DB_PATH):
     os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
     conn, db_type = get_conn()
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS events (
             id TEXT PRIMARY KEY,
@@ -175,7 +175,7 @@ def init_db(db_path: str = CLOUD_DB_PATH):
 
 def save_event(event_dict: Dict[str, Any], db_path: str = CLOUD_DB_PATH) -> bool:
     conn, db_type = get_conn()
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     try:
         cursor.execute("""
             INSERT INTO events (id, device_id, learner_id, programme_id, type, payload, hlc, sig)
@@ -201,7 +201,7 @@ def save_event(event_dict: Dict[str, Any], db_path: str = CLOUD_DB_PATH) -> bool
 
 def get_all_events(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
     conn, db_type = get_conn()
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     cursor.execute("SELECT id, device_id, learner_id, programme_id, type, payload, hlc, sig FROM events ORDER BY hlc ASC")
     rows = cursor.fetchall()
     conn.close()
@@ -222,14 +222,14 @@ def get_all_events(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
 
 def register_key(learner_id: str, public_key: str, db_path: str = CLOUD_DB_PATH):
     conn, db_type = get_conn()
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     cursor.execute("INSERT OR REPLACE INTO learner_keys (learner_id, public_key) VALUES (?, ?)", (learner_id, public_key))
     conn.commit()
     conn.close()
 
 def get_keys(db_path: str = CLOUD_DB_PATH) -> Dict[str, str]:
     conn, db_type = get_conn()
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     cursor.execute("SELECT learner_id, public_key FROM learner_keys")
     rows = cursor.fetchall()
     conn.close()
@@ -237,7 +237,7 @@ def get_keys(db_path: str = CLOUD_DB_PATH) -> Dict[str, str]:
 
 def set_consent(learner_id: str, consent: bool, shared_skills: List[str], db_path: str = CLOUD_DB_PATH):
     conn, db_type = get_conn()
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     cursor.execute("INSERT OR REPLACE INTO learner_consent (learner_id, consent_given, shared_skills) VALUES (?, ?, ?)",
                    (learner_id, 1 if consent else 0, json.dumps(shared_skills)))
     conn.commit()
@@ -245,7 +245,7 @@ def set_consent(learner_id: str, consent: bool, shared_skills: List[str], db_pat
 
 def get_consents(db_path: str = CLOUD_DB_PATH) -> Dict[str, Dict[str, Any]]:
     conn, db_type = get_conn()
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     cursor.execute("SELECT learner_id, consent_given, shared_skills FROM learner_consent")
     rows = cursor.fetchall()
     conn.close()
@@ -256,7 +256,7 @@ def get_consents(db_path: str = CLOUD_DB_PATH) -> Dict[str, Dict[str, Any]]:
 
 def get_institutions(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
     conn, db_type = get_conn()
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     cursor.execute("SELECT id, name, type, parent_id FROM institutions")
     rows = cursor.fetchall()
     conn.close()
@@ -264,7 +264,7 @@ def get_institutions(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
 
 def get_programmes(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
     conn, db_type = get_conn()
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     cursor.execute("SELECT id, title, type, duration, delivery_mode, workflow_state FROM programmes")
     rows = cursor.fetchall()
     conn.close()
@@ -272,7 +272,7 @@ def get_programmes(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
 
 def update_programme_workflow(prog_id: str, new_state: str, db_path: str = CLOUD_DB_PATH) -> bool:
     conn, db_type = get_conn()
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     cursor.execute("UPDATE programmes SET workflow_state = ? WHERE id = ?", (new_state, prog_id))
     affected = cursor.rowcount > 0
     conn.commit()
@@ -281,7 +281,7 @@ def update_programme_workflow(prog_id: str, new_state: str, db_path: str = CLOUD
 
 def get_nominations(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
     conn, db_type = get_conn()
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     cursor.execute("SELECT id, sponsoring_org_id, sponsoring_org_name, candidate_name, candidate_phone, programme_id, status FROM nominations")
     rows = cursor.fetchall()
     conn.close()
@@ -297,7 +297,7 @@ def get_nominations(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
 
 def save_nomination(nom: Dict[str, Any], db_path: str = CLOUD_DB_PATH) -> bool:
     conn, db_type = get_conn()
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     cursor.execute("""
         INSERT OR REPLACE INTO nominations (id, sponsoring_org_id, sponsoring_org_name, candidate_name, candidate_phone, programme_id, status)
         VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -316,7 +316,7 @@ def save_nomination(nom: Dict[str, Any], db_path: str = CLOUD_DB_PATH) -> bool:
 
 def update_nomination_status(nom_id: str, new_status: str, db_path: str = CLOUD_DB_PATH) -> bool:
     conn, db_type = get_conn()
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     cursor.execute("UPDATE nominations SET status = ? WHERE id = ?", (new_status, nom_id))
     affected = cursor.rowcount > 0
     conn.commit()
@@ -325,7 +325,7 @@ def update_nomination_status(nom_id: str, new_status: str, db_path: str = CLOUD_
 
 def save_quarantined_event(event_dict: Dict[str, Any], reason: str, db_path: str = CLOUD_DB_PATH) -> bool:
     conn, db_type = get_conn()
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     try:
         cursor.execute("""
             INSERT OR REPLACE INTO quarantined_events (id, device_id, learner_id, programme_id, type, payload, hlc, sig, status, reason)
@@ -350,7 +350,7 @@ def save_quarantined_event(event_dict: Dict[str, Any], reason: str, db_path: str
 
 def get_quarantined_events(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]:
     conn, db_type = get_conn()
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     cursor.execute("SELECT id, device_id, learner_id, programme_id, type, payload, hlc, sig, status, reason, created_at FROM quarantined_events")
     rows = cursor.fetchall()
     conn.close()
@@ -371,7 +371,7 @@ def get_quarantined_events(db_path: str = CLOUD_DB_PATH) -> List[Dict[str, Any]]
 def get_quarantined_count(db_path: str = CLOUD_DB_PATH) -> int:
     init_db(db_path)
     conn, db_type = get_conn()
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     cursor.execute("SELECT COUNT(*) FROM quarantined_events WHERE status = 'QUARANTINED'")
     row = cursor.fetchone()
     conn.close()
@@ -379,7 +379,7 @@ def get_quarantined_count(db_path: str = CLOUD_DB_PATH) -> int:
 
 def update_quarantined_status(event_id: str, new_status: str, db_path: str = CLOUD_DB_PATH) -> Optional[Dict[str, Any]]:
     conn, db_type = get_conn()
-    cursor = conn.cursor()
+    cursor = DBCursor(conn, db_type)
     cursor.execute("SELECT id, device_id, learner_id, programme_id, type, payload, hlc, sig, reason FROM quarantined_events WHERE id = ?", (event_id,))
     row = cursor.fetchone()
     if not row:
@@ -400,6 +400,9 @@ def update_quarantined_status(event_id: str, new_status: str, db_path: str = CLO
         "reason": row[8],
         "status": new_status
     }
+
+
+
 
 
 
