@@ -23,7 +23,7 @@ from fastapi import Header
 
 import os
 app = FastAPI(title="SahakarSetu NCCT Central Cloud Service", version="1.0.0")
-cors_origins = os.environ.get("CORS_ORIGINS", "*").split(",")
+cors_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "https://sahakar-setu-seven.vercel.app,http://localhost:5173").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
