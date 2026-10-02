@@ -2,6 +2,7 @@ import os
 import sqlite3
 import shutil
 import sys
+os.environ.pop("DATABASE_URL", None)
 sys.path.append(os.path.abspath('.'))
 
 def reset_db(db_path):
