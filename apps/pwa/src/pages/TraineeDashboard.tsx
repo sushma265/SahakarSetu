@@ -3,6 +3,7 @@ import { BookOpen, CheckCircle, Award, QrCode, Download, Globe, Shield, RefreshC
 import { localEngine } from '../services/localEngine';
 import { db, CourseRecord } from '../db/database';
 import { EventType, Projections } from '@protocol/events';
+import { OfflineVideoPlayer } from '../components/OfflineVideoPlayer';
 import { QRCertificate } from '../components/QRCertificate';
 
 export const TraineeDashboard: React.FC = () => {
@@ -212,22 +213,13 @@ export const TraineeDashboard: React.FC = () => {
               )}
             </div>
 
-            {/* Video / PDF Content simulation player */}
-            <div style={{
-              backgroundColor: '#0F172A',
-              color: '#FFF',
-              borderRadius: '8px',
-              padding: '2rem 1rem',
-              textAlign: 'center',
-              marginBottom: '1rem'
-            }}>
-              <div style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.5rem' }}>
-                🎬 Video / PDF Lesson Stream (Offline Ready)
-              </div>
-              <p style={{ fontSize: '0.875rem', color: '#94A3B8' }}>
-                {lang === 'hi' ? selectedCourse.lessons[currentLessonIdx].content_hi : selectedCourse.lessons[currentLessonIdx].content_en}
-              </p>
-            </div>
+            {/* Real Offline Video / PDF Content Player */}
+            <OfflineVideoPlayer
+              lessonTitle={lang === 'hi' ? selectedCourse.lessons[currentLessonIdx].title_hi : selectedCourse.lessons[currentLessonIdx].title_en}
+              lessonContent={lang === 'hi' ? selectedCourse.lessons[currentLessonIdx].content_hi : selectedCourse.lessons[currentLessonIdx].content_en}
+              courseId={selectedCourse.course_id}
+              lessonId={selectedCourse.lessons[currentLessonIdx].lesson_id}
+            />
 
             {/* Lesson Navigation Buttons */}
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
