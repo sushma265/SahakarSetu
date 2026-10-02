@@ -5,3 +5,4 @@ PyJWT
 cryptography
 pypdf
 python-multipart
+psycopg2-binary
