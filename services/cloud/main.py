@@ -416,3 +416,49 @@ async def ai_draft_pdf(file: UploadFile = File(...), course_id: str = Query("dfl
         raise HTTPException(status_code=422, detail="No extractable text found in uploaded PDF")
     return generate_draft_from_text(text, course_id=course_id)
 
+
+
+from packages.protocol.python.auth import hash_password_local, verify_password_local
+import jwt
+from datetime import datetime, timedelta
+
+class SignupReq(BaseModel):
+    username: str
+    password: str
+    role: str
+    
+class LoginReq(BaseModel):
+    username: str
+    password: str
+
+SECRET_KEY = "NCCT_SAHAKAR_SETU_SECRET_KEY_2026"
+
+@app.post("/api/auth/signup")
+def signup(req: SignupReq):
+    if req.role not in ROLES:
+        raise HTTPException(status_code=400, detail=f"Invalid role. Must be one of {ROLES}")
+    from services.cloud.db import save_user
+    user_id = generate_uuidv7()
+    pwd_hash, _ = hash_password_local(req.password)
+    ok = save_user(user_id, req.username, pwd_hash, req.role)
+    if not ok:
+        raise HTTPException(status_code=400, detail="Username already exists")
+    return {"status": "success", "user_id": user_id}
+
+@app.post("/api/auth/login")
+def login(req: LoginReq):
+    from services.cloud.db import get_user_by_username
+    user = get_user_by_username(req.username)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    if not verify_password_local(req.password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    payload = {
+        "sub": user["id"],
+        "username": user["username"],
+        "role": user["role"],
+        "exp": datetime.utcnow() + timedelta(days=30)
+    }
+    token = jwt.encode(payload, SECRET_KEY, algorithm="HS256")
+    return {"status": "success", "token": token, "role": user["role"], "user_id": user["id"], "username": user["username"]}
