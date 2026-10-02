@@ -16,6 +16,11 @@ def hash_pwd(password):
     return f"pbkdf2_sha256${salt_hex}${pwd_hash}"
 
 def seed():
+    db_url = os.environ.get("DATABASE_URL")
+    if db_url and not ("localhost" in db_url or "127.0.0.1" in db_url or "sqlite" in db_url):
+        print("ERROR: DATABASE_URL is set to a remote or production database. Refusing to seed.")
+        sys.exit(1)
+        
     os.makedirs('services/cloud', exist_ok=True)
     os.makedirs('services/hub', exist_ok=True)
     
