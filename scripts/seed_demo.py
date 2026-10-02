@@ -12,8 +12,8 @@ def get_hlc():
 def hash_pwd(password):
     salt = b"demo_salt_123456"
     salt_hex = salt.hex()
-    pwd_hash = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, 100000).hex()
-    return f"argon2id_mock${salt_hex}${pwd_hash}"
+    pwd_hash = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, 600000).hex()
+    return f"pbkdf2_sha256${salt_hex}${pwd_hash}"
 
 def seed():
     os.makedirs('services/cloud', exist_ok=True)

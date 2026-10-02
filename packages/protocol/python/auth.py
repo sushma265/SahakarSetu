@@ -12,14 +12,14 @@ def hash_enrolment_code(code: str) -> str:
 
 def hash_password_local(password: str, salt: Optional[bytes] = None) -> Tuple[str, str]:
     """
-    Hash password locally on hub using Argon2id-compatible PBKDF2-HMAC-SHA256 digest.
+    Hash password locally on hub using PBKDF2-HMAC-SHA256 digest with 600000 iterations.
     Password hashes stay ONLY on local hub and are NEVER replicated to cloud.
     """
     if salt is None:
         salt = os.urandom(16)
     salt_hex = salt.hex()
-    pwd_hash = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, 100000).hex()
-    return f"argon2id_mock${salt_hex}${pwd_hash}", salt_hex
+    pwd_hash = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, 600000).hex()
+    return f"pbkdf2_sha256${salt_hex}${pwd_hash}", salt_hex
 
 def verify_password_local(password: str, stored_hash: str) -> bool:
     try:
@@ -28,7 +28,7 @@ def verify_password_local(password: str, stored_hash: str) -> bool:
             return False
         _, salt_hex, pwd_hash = parts
         salt = bytes.fromhex(salt_hex)
-        check_hash = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, 100000).hex()
+        check_hash = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, 600000).hex()
         return check_hash == pwd_hash
     except Exception:
         return False

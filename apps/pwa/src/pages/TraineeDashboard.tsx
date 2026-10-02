@@ -26,7 +26,7 @@ export const TraineeDashboard: React.FC = () => {
   const [consentGiven, setConsentGiven] = useState(true);
 
   // Current learner: Ramesh Kumar (learner_1)
-  const learnerId = 'learner_1';
+  const learnerId = localStorage.getItem("sahakar_userId") || 'learner_1';
   const programmeId = 'prog_ncct_01';
 
   useEffect(() => {
@@ -385,12 +385,15 @@ export const TraineeDashboard: React.FC = () => {
 
           <div style={{ backgroundColor: 'var(--bg-color)', padding: '1rem', borderRadius: '8px' }}>
             <h4 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Verified Skills Badge List:</h4>
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <span className="badge badge-success">Digital Financial Literacy</span>
-              <span className="badge badge-success">PACS Accounting</span>
-              <span className="badge badge-success">UPI Cashbook Management</span>
-              <span className="badge badge-info">Ed25519 Verified</span>
-            </div>
+            {certs.length > 0 ? (
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <span className="badge badge-success">Digital Financial Literacy</span>
+                <span className="badge badge-success">PACS Accounting</span>
+                <span className="badge badge-success">UPI Cashbook Management</span>
+              </div>
+            ) : (
+              <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', margin: 0 }}>No skills verified yet. Complete a course to earn skills.</p>
+            )}
           </div>
         </div>
       )}

@@ -1,0 +1,7 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.1, pytest-8.3.4, pluggy-1.6.0
+rootdir: C:\Users\valla\OneDrive\Documents\New folder
+plugins: anyio-4.12.0, Faker-40.28.1, hypothesis-6.168.3
+collected 39 items
+
+e2e\test_criterion1_twosession.py F                                      [  2%]

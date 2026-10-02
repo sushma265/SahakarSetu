@@ -68,7 +68,7 @@ Open `http://localhost:3000` in your browser.
 1. **Password Hash Non-Replication**:
    Password hashes are NEVER replicated across nodes or synced to central cloud servers. Sync payloads include only `account_id`, `role`, and Ed25519 `public_key`.
 2. **Roster Package & Single-Use Enrolment Codes**:
-   While online, the Institute Node issues single-use enrolment codes (stored as SHA-256 hashes) to the Hub. Trainees set their password on first login at that Hub. Password Argon2id hashes reside strictly on that specific Hub.
+   While online, the Institute Node issues single-use enrolment codes (stored as SHA-256 hashes) to the Hub. Trainees set their password on first login at that Hub. Password PBKDF2-HMAC-SHA256 hashes (600,000 iterations) reside strictly on that specific Hub.
 3. **Lost Hub Recovery Note**:
    Because password hashes are stored exclusively on local hub hardware for zero-knowledge privacy, **a lost or physically destroyed hub requires re-provisioning** of enrolment codes for attached field trainees.
 4. **Key Re-Binding**:

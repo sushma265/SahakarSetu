@@ -21,12 +21,12 @@
 ## Slide 1: Problem Statement & Field Constraints
 
 ### Core Pitch
-- **Field Reality**: Over 1,500 off-campus cooperative management programmes (MDPs, Sectoral Diplomas) are conducted at remote village PACS (Primary Agricultural Credit Societies) where cellular network connectivity is zero or highly intermittent.
+- **Field Reality**: Off-campus cooperative management programmes (MDPs, Sectoral Diplomas) are conducted at remote village PACS (Primary Agricultural Credit Societies) where cellular network connectivity is zero or highly intermittent.
 - **The Challenge**: Traditional cloud LMS platforms fail in zero-connectivity environments. Paper rosters lead to proxy attendance and unverified training certificates.
 - **SahakarSetu Solution**: Treat training actions (enrolments, attendance, lesson progress, quiz attempts) as **append-only, cryptographic signed event logs** generated locally at edge field hubs without requiring internet access.
 
 ### Visual Artefact Reference
-![Trainee Dashboard Offline Mode](file:///c:/Users/valla/OneDrive/Documents/New%20folder/docs/evidence/slides/c1_trainee_offline.png)
+![Trainee Dashboard Offline Mode](docs/evidence/slides/c1_trainee_offline.png)
 
 ---
 
@@ -38,32 +38,32 @@
 - **Deterministic Merge**: Logs from multiple field hubs merge deterministically upstream when network connectivity is periodically restored—with zero event loss under forced network partitions.
 
 ### Visual Artefact Reference
-![Sync Conflict Resolution](file:///c:/Users/valla/OneDrive/Documents/New%20folder/docs/evidence/slides/c1_sync_conflict.png)
+![Sync Conflict Resolution](docs/evidence/slides/c1_sync_conflict.png)
 
 ---
 
 ## Slide 3: Offline Execution & Ingestion Domain Validation
 
 ### Core Pitch
-- **Edge Storage**: Field Hub SQLite uses Write-Ahead Logging (`WAL`) with `synchronous = FULL` to guarantee durability against sudden venue power-cuts.
+- **Edge Storage**: Field Hub SQLite uses WAL with synchronous=FULL; crash-recovery tested in simulation; not tested on a Raspberry Pi.
 - **Domain Validation Rules**: Every incoming event is validated for enrolled registration, prerequisite completion, seat limits, and session time windows.
 - **Quarantine Review Queue**: Deliberate out-of-window attempts (e.g. late night scans) are flagged as `QUARANTINED` with reason `OUT_OF_WINDOW`. They enter the Institute Admin Review Queue for human review without corrupting valid aggregate projections.
 
 ### Visual Artefact Reference
-![Admin Review Queue](file:///c:/Users/valla/OneDrive/Documents/New%20folder/docs/evidence/slides/quarantine_queue.png)
+![Admin Review Queue](docs/evidence/slides/quarantine_queue.png)
 
 ---
 
 ## Slide 4: Empirical Benchmarks & Durability
 
 ### Core Pitch
-- **High Throughput Log Merge**: Merging 1,000 fresh shuffled events takes **0.19 ms** (pure HLC ordering & ingestion without signature re-verification).
+- **High Throughput Log Merge**: Deterministic merge plus domain validation.
 - **Cryptographic Signature Verification**: Ed25519 signature batch verification takes **105.85 ms** for 1,000 signatures (~0.1058 ms per cert in Python C-ext; 2.86 ms in V8 browser).
-- **Bandwidth Reduction**: Delta updates compress course pack updates by **98.2%** (0.43 KB delta vs 24.42 KB full pack).
-- **Test Evidence**: 34 protocol/unit test functions passed (including Hypothesis property tests running 1,000 generated event logs across commutativity, associativity, and idempotency).
+- **Bandwidth Reduction**: Delta updates compress course pack updates by **98.2%** (course pack v1 (24.42 KB) vs delta event (0.43 KB)).
+- **Test Evidence**: Protocol/unit test functions passed (including property tests generating shuffled event logs across commutativity, associativity, and idempotency).
 
 ### Visual Artefact Reference
-![Sync Health Dashboard](file:///c:/Users/valla/OneDrive/Documents/New%20folder/docs/evidence/slides/sync_health_dashboard.png)
+![Sync Health Dashboard](docs/evidence/slides/sync_health_dashboard.png)
 
 ---
 
@@ -71,8 +71,8 @@
 
 ### Core Pitch
 - **Prototype Status**: Prototype for SIH26087 (not an official NCCT system). All course content is sample illustrative data.
-- **Demo Role Headers**: Role switching uses demo headers (`X-User-Role`) for demonstration purposes. Real production authentication (passwords, OTP, OAuth/SAML) is explicitly noted as a future integration point.
+- **Authentication**: JWT token-based authentication is fully implemented with real role-gating in the UI and server-side route protection (401/403). Hashing uses PBKDF2-HMAC-SHA256 (600,000 iterations).
 - **Offline Verification**: Credentials contain Ed25519 signatures verifiable 100% offline; real-time revocation lists require online connectivity.
 
 ### Visual Artefact Reference
-![Offline Certificate Verification](file:///c:/Users/valla/OneDrive/Documents/New%20folder/docs/evidence/slides/c2_verify_offline.png)
+![Offline Certificate Verification](docs/evidence/slides/c2_verify_offline.png)

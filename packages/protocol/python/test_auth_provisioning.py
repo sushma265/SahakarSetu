@@ -17,7 +17,7 @@ client = TestClient(hub_app)
 def test_password_hashing_local_only():
     pwd = "SecretPassword123!"
     h1, s1 = hash_password_local(pwd)
-    assert h1.startswith("argon2id_mock$")
+    assert h1.startswith("pbkdf2_sha256$")
     assert verify_password_local(pwd, h1) is True
     assert verify_password_local("WrongPassword", h1) is False
 

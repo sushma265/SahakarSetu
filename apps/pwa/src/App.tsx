@@ -104,43 +104,27 @@ export const AppContent: React.FC = () => {
           questions: [
             {
               id: 'q1',
-              question_en: 'What is the primary benefit of offline-first signed event logs for PACS?',
-              question_hi: 'पैक्स के लिए ऑफ़लाइन-फ़र्स्ट हस्ताक्षरित इवेंट लॉग का प्राथमिक लाभ क्या है?',
-              options_en: ['Zero internet required at village center', 'Requires 5G network', 'Automatic paper printing', 'Central password requirement'],
-              options_hi: ['ग्रामीण केंद्र पर शून्य इंटरनेट की आवश्यकता', '5G नेटवर्क आवश्यकता', 'स्वचालित कागज मुद्रण', 'केंद्रीय पासवर्ड आवश्यकता'],
+              question_en: 'What is the primary purpose of a PACS cashbook?',
+              question_hi: 'PACS कैशबुक का मुख्य उद्देश्य क्या है?',
+              options_en: ['Record daily transactions', 'Store seeds', 'Manage employee attendance', 'Calculate crop yield'],
+              options_hi: ['दैनिक लेनदेन रिकॉर्ड करना', 'बीज भंडारित करना', 'कर्मचारी उपस्थिति प्रबंधित करना', 'फसल उपज की गणना करना'],
               correct_index: 0
             },
             {
               id: 'q2',
-              question_en: 'How are duplicate attendance records resolved under the SahakarSetu protocol?',
-              question_hi: 'सहकारसेतु प्रोटोकॉल के तहत डुप्लिकेट उपस्थिति रिकॉर्ड को कैसे हल किया जाता है?',
-              options_en: ['Collapse to earliest HLC timestamp & flag conflicts', 'Delete both records', 'Pick random record', 'Overwritten by trainer'],
-              options_hi: ['प्रारंभिक HLC टाइमस्टैम्प पर संक्षिप्त और विवादों को ध्वजंकित करना', 'दोनों रिकॉर्ड हटाएं', 'यादृच्छिक रिकॉर्ड चुनें', 'ट्रेनर द्वारा ओवरराइट'],
-              correct_index: 0
+              question_en: 'Why is daily reconciliation important?',
+              question_hi: 'दैनिक मिलान (reconciliation) क्यों महत्वपूर्ण है?',
+              options_en: ['To pay taxes', 'To detect errors and fraud early', 'To increase membership', 'To apply for loans'],
+              options_hi: ['कर चुकाने के लिए', 'त्रुटियों और धोखाधड़ी का जल्दी पता लगाने के लिए', 'सदस्यता बढ़ाने के लिए', 'ऋण के लिए आवेदन करने के लिए'],
+              correct_index: 1
             },
             {
               id: 'q3',
-              question_en: 'What algorithm signs SahakarSetu verifiable certificates?',
-              question_hi: 'सहकारसेतु सत्यापनीय प्रमाणपत्रों पर किस एल्गोरिदम से हस्ताक्षर किए जाते हैं?',
-              options_en: ['Ed25519', 'SHA1', 'MD5', 'DES'],
-              options_hi: ['Ed25519', 'SHA1', 'MD5', 'DES'],
-              correct_index: 0
-            },
-            {
-              id: 'q4',
-              question_en: 'Does the verifiable QR code payload contain learner personal phone numbers?',
-              question_hi: 'क्या सत्यापनीय क्यूआर कोड पेलोड में शिक्षार्थी का व्यक्तिगत फोन नंबर होता है?',
-              options_en: ['No, zero PII in QR payload', 'Yes, full phone number', 'Yes, bank account', 'Yes, Aadhaar number'],
-              options_hi: ['नहीं, क्यूआर पेलोड में शून्य PII', 'हाँ, पूरा फोन नंबर', 'हाँ, बैंक खाता', 'हाँ, आधार नंबर'],
-              correct_index: 0
-            },
-            {
-              id: 'q5',
-              question_en: 'What is the default k-anonymity suppression threshold for NCCT admin aggregates?',
-              question_hi: 'एनसीसीटी व्यवस्थापक योग के लिए डिफ़ॉल्ट k-अनाम दमन सीमा क्या है?',
-              options_en: ['k = 5', 'k = 0', 'k = 50', 'k = 100'],
-              options_hi: ['k = 5', 'k = 0', 'k = 50', 'k = 100'],
-              correct_index: 0
+              question_en: 'Why are training events cryptographically signed on the local hub?',
+              question_hi: 'स्थानीय हब पर प्रशिक्षण घटनाओं को क्रिप्टोग्राफ़िक रूप से क्यों हस्ताक्षरित किया जाता है?',
+              options_en: ['To save storage space', 'To make the app run faster', 'To prevent tampering when synced offline', 'To translate content automatically'],
+              options_hi: ['स्टोरेज स्पेस बचाने के लिए', 'ऐप को तेज़ बनाने के लिए', 'ऑफ़लाइन सिंक करते समय छेड़छाड़ को रोकने के लिए', 'सामग्री का स्वचालित रूप से अनुवाद करने के लिए'],
+              correct_index: 2
             }
           ]
         }

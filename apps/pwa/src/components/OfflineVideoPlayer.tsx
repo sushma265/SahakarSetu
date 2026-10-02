@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Pause, Volume2, HardDrive, CheckCircle2, FileText, Film } from 'lucide-react';
+import { Play, Pause, FileText, Film, HardDrive } from 'lucide-react';
 
 interface OfflineVideoPlayerProps {
   lessonTitle: string;
@@ -17,6 +17,19 @@ export const OfflineVideoPlayer: React.FC<OfflineVideoPlayerProps> = ({
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(15);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  
+  // Real offline detection
+  const [isOffline, setIsOffline] = useState(!navigator.onLine);
+  useEffect(() => {
+    const handleOffline = () => setIsOffline(true);
+    const handleOnline = () => setIsOffline(false);
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline);
+    return () => {
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', handleOnline);
+    };
+  }, []);
 
   // Animate video canvas frame when playing
   useEffect(() => {
@@ -48,7 +61,7 @@ export const OfflineVideoPlayer: React.FC<OfflineVideoPlayerProps> = ({
 
           ctx.fillStyle = '#FFFFFF';
           ctx.font = 'bold 14px sans-serif';
-          ctx.fillText(`NCCT Offline Training Stream — ${lessonTitle}`, 16, 23);
+          ctx.fillText(`NCCT Training Stream — ${lessonTitle}`, 16, 23);
 
           // Video Content Display
           ctx.fillStyle = '#38BDF8';
@@ -58,7 +71,7 @@ export const OfflineVideoPlayer: React.FC<OfflineVideoPlayerProps> = ({
 
           ctx.fillStyle = '#94A3B8';
           ctx.font = '14px sans-serif';
-          ctx.fillText(`Local Hub Path: content/courses/${courseId}/lessons/${lessonId}.mp4`, canvas.width / 2, canvas.height / 2 + 15);
+          ctx.fillText(`Path: content/courses/${courseId}/lessons/${lessonId}.mp4`, canvas.width / 2, canvas.height / 2 + 15);
 
           // Animated Play Indicator
           if (isPlaying) {
@@ -74,11 +87,11 @@ export const OfflineVideoPlayer: React.FC<OfflineVideoPlayerProps> = ({
 
             ctx.fillStyle = '#10B981';
             ctx.font = 'bold 12px monospace';
-            ctx.fillText(`● STREAMING OFFLINE (${currentProgress.toFixed(1)}%)`, canvas.width / 2, canvas.height / 2 + 70);
+            ctx.fillText(`● PLAYING (${currentProgress.toFixed(1)}%)`, canvas.width / 2, canvas.height / 2 + 70);
           } else {
             ctx.fillStyle = '#F59E0B';
             ctx.font = 'bold 12px monospace';
-            ctx.fillText(`❚❚ PAUSED (Ready to Stream)`, canvas.width / 2, canvas.height / 2 + 70);
+            ctx.fillText(`❚❚ PAUSED`, canvas.width / 2, canvas.height / 2 + 70);
           }
 
           // Reset text align for safety
@@ -119,12 +132,14 @@ export const OfflineVideoPlayer: React.FC<OfflineVideoPlayerProps> = ({
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#38BDF8', fontWeight: 700 }}>
           <Film size={16} />
-          <span>Local Field Hub MP4 Video Stream</span>
+          <span>Simulated lesson player (demo)</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span className="badge badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem' }}>
-            <HardDrive size={12} /> 100% Offline (Served from Local Hub Storage)
-          </span>
+          {isOffline && (
+            <span className="badge badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem' }}>
+              <HardDrive size={12} /> Offline Cache Active
+            </span>
+          )}
         </div>
       </div>
 
@@ -216,11 +231,6 @@ export const OfflineVideoPlayer: React.FC<OfflineVideoPlayerProps> = ({
             <span style={{ fontSize: '0.75rem', color: '#94A3B8', fontFamily: 'monospace' }}>
               {(progress * 0.05).toFixed(2)} / 5:00 min
             </span>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '0.75rem', color: '#94A3B8' }}>
-            <span>Quality: <strong style={{ color: '#FFF' }}>1080p Local</strong></span>
-            <span>Bitrate: <strong style={{ color: '#FFF' }}>2.5 Mbps (Hub)</strong></span>
           </div>
         </div>
       </div>

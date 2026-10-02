@@ -37,13 +37,24 @@ app.add_middleware(
 NCCT_PRIV_KEY_HEX = "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809"
 NCCT_PUB_KEY_HEX = "9cf27170fa4d173d1f3b0631efb702ec947dfedfbfa2efd9dd9be117565d70f0"
 
-def verify_role(x_user_role: Optional[str], allowed_roles: List[str]):
-    if not x_user_role:
-        raise HTTPException(status_code=401, detail="Authentication required: missing X-User-Role header")
-    if x_user_role not in ROLES:
-        raise HTTPException(status_code=401, detail=f"Invalid role '{x_user_role}'")
-    if x_user_role not in allowed_roles:
-        raise HTTPException(status_code=403, detail=f"Role '{x_user_role}' does not have permission for this action")
+import jwt
+SECRET_KEY = "NCCT_SAHAKAR_SETU_SECRET_KEY_2026"
+
+def verify_role(authorization: Optional[str], allowed_roles: List[str]):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Authentication required")
+    token = authorization.split(" ")[1]
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
+        user_role = payload.get("role")
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid token")
+        
+    if not user_role or user_role not in ROLES:
+        raise HTTPException(status_code=401, detail=f"Invalid role '{user_role}'")
+    if user_role not in allowed_roles:
+        raise HTTPException(status_code=403, detail=f"Role '{user_role}' does not have permission for this action")
+    return user_role
 
 @app.on_event("startup")
 def startup_event():
@@ -74,13 +85,13 @@ class WorkflowTransitionReq(BaseModel):
     target_state: str
 
 @app.post("/api/programmes/workflow")
-def transition_workflow(req: WorkflowTransitionReq, x_user_role: Optional[str] = Header(None)):
+def transition_workflow(req: WorkflowTransitionReq, authorization: Optional[str] = Header(None)):
     if req.target_state == "advisory_review":
-        verify_role(x_user_role, ["trainer", "institute_director", "ncct_admin"])
+        verify_role(authorization, ["trainer", "institute_director", "ncct_admin"])
     elif req.target_state == "approved":
-        verify_role(x_user_role, ["advisory_member", "institute_director", "ncct_admin"])
+        verify_role(authorization, ["advisory_member", "institute_director", "ncct_admin"])
     else:
-        verify_role(x_user_role, ["ncct_admin", "institute_director"])
+        verify_role(authorization, ["ncct_admin", "institute_director"])
         
     ok = update_programme_workflow(req.programme_id, req.target_state)
     if not ok:
@@ -94,8 +105,8 @@ class CreateNominationReq(BaseModel):
     programme_id: str
 
 @app.post("/api/nominations")
-def create_nomination(req: CreateNominationReq, x_user_role: Optional[str] = Header(None)):
-    verify_role(x_user_role, ["sponsoring_org", "ncct_admin"])
+def create_nomination(req: CreateNominationReq, authorization: Optional[str] = Header(None)):
+    verify_role(authorization, ["sponsoring_org", "ncct_admin"])
     nom_id = generate_uuidv7()
     nom_data = {
         "id": nom_id,
@@ -117,8 +128,8 @@ class NominationDecisionReq(BaseModel):
     decision: str  # "accepted" or "rejected"
 
 @app.post("/api/nominations/{nom_id}/decision")
-def nomination_decision(nom_id: str, req: NominationDecisionReq, x_user_role: Optional[str] = Header(None)):
-    verify_role(x_user_role, ["institute_director", "ncct_admin"])
+def nomination_decision(nom_id: str, req: NominationDecisionReq, authorization: Optional[str] = Header(None)):
+    verify_role(authorization, ["institute_director", "ncct_admin"])
     if req.decision not in ["accepted", "rejected"]:
         raise HTTPException(status_code=400, detail="Decision must be 'accepted' or 'rejected'")
     ok = update_nomination_status(nom_id, req.decision)
@@ -194,8 +205,8 @@ def list_quarantined_queue():
     return {"quarantined_events": get_quarantined_events()}
 
 @app.post("/api/admin/quarantine/{event_id}/approve")
-def approve_quarantined(event_id: str, x_user_role: Optional[str] = Header(None)):
-    verify_role(x_user_role, ["institute_director", "ncct_admin"])
+def approve_quarantined(event_id: str, authorization: Optional[str] = Header(None)):
+    verify_role(authorization, ["institute_director", "ncct_admin"])
     from services.cloud.db import update_quarantined_status, save_event
     ev = update_quarantined_status(event_id, "APPROVED")
     if not ev:
@@ -204,8 +215,8 @@ def approve_quarantined(event_id: str, x_user_role: Optional[str] = Header(None)
     return {"status": "approved", "event_id": event_id}
 
 @app.post("/api/admin/quarantine/{event_id}/reject")
-def reject_quarantined(event_id: str, x_user_role: Optional[str] = Header(None)):
-    verify_role(x_user_role, ["institute_director", "ncct_admin"])
+def reject_quarantined(event_id: str, authorization: Optional[str] = Header(None)):
+    verify_role(authorization, ["institute_director", "ncct_admin"])
     from services.cloud.db import update_quarantined_status
     ev = update_quarantined_status(event_id, "REJECTED")
     if not ev:
