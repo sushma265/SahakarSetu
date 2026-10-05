@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Building2, QrCode, Users, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
 import { localEngine } from '../services/localEngine';
 import { Projections } from '@protocol/events';
+import { EdgeHubStatus } from '../components/EdgeHubStatus';
 
 export const InstitutionSession: React.FC = () => {
   const [projections, setProjections] = useState<Projections | null>(null);
@@ -54,6 +55,8 @@ export const InstitutionSession: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <EdgeHubStatus />
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', flexWrap: 'wrap' }}>
         {/* Rotating QR Screen */}

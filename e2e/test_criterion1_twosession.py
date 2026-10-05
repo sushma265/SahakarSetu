@@ -33,10 +33,19 @@ def test_criterion1_two_session_sync():
         ctx2 = browser.new_context(viewport={'width': 1280, 'height': 720})
         page2 = ctx2.new_page()
 
-        # Step 1: Open PWA in both
+        # Step 1: Open PWA in both and login as ramesh
         page1.goto(PWA_URL)
-        page2.goto(PWA_URL)
         page1.wait_for_timeout(1000)
+        page1.fill('input[type="text"]', 'ramesh')
+        page1.fill('input[type="password"]', 'ramesh123')
+        page1.get_by_role("button", name="Login", exact=True).click()
+        page1.wait_for_timeout(1000)
+
+        page2.goto(PWA_URL)
+        page2.wait_for_timeout(1000)
+        page2.fill('input[type="text"]', 'ramesh')
+        page2.fill('input[type="password"]', 'ramesh123')
+        page2.get_by_role("button", name="Login", exact=True).click()
         page2.wait_for_timeout(1000)
 
         # Step 2: Set both contexts offline
@@ -92,8 +101,13 @@ def test_criterion1_two_session_sync():
         morning_att = att_records.get("learner_1:session_morning") or att_records.get("learner_1,session_morning")
         
         # Take screenshot of resolved conflict in Hub Roster UI
-        page1.get_by_role("button", name="Hub / Inst").click()
-        page1.wait_for_timeout(500)
+        page1.get_by_role("button", name="Logout").click()
+        page1.wait_for_timeout(1000)
+        page1.fill('input[type="text"]', 'director_rcm_chd')
+        page1.fill('input[type="password"]', 'director123')
+        page1.get_by_role("button", name="Login", exact=True).click()
+        page1.wait_for_timeout(1000)
+        
         page1.screenshot(path=os.path.join(EVIDENCE_DIR, "c1_sync_conflict.png"))
         page1.screenshot(path=os.path.join(EVIDENCE_DIR, "slides", "c1_sync_conflict.png"))
 

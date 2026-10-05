@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BarChart3, ShieldCheck, EyeOff, Building, Users, Award, CheckSquare } from 'lucide-react';
 import { localEngine } from '../services/localEngine';
 import { Projections } from '@protocol/events';
+import { EdgeHubStatus } from '../components/EdgeHubStatus';
 
 export const AdminDashboard: React.FC = () => {
   const [projections, setProjections] = useState<Projections | null>(null);
@@ -130,6 +131,8 @@ export const AdminDashboard: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <EdgeHubStatus />
 
       {/* Metric Cards Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>

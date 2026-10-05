@@ -26,6 +26,13 @@ from packages.protocol.python.institutions import TOPOLOGY_DISCLAIMER, TOPOLOGY_
 from packages.protocol.python.programmes import ROLES, LOGISTICS_CAPACITIES
 from fastapi import Header
 
+from services.hub.hardware.hardware_simulator import simulator_router, set_card_scanned_callback
+from services.hub.hardware.rfid_reader import RFIDReader
+from services.hub.hardware.hardware_interface import HardwareInterface
+from packages.protocol.python.crypto import sign_event, generate_key_pair, HLC
+from packages.protocol.python.events import Event, EventType
+from services.hub.db import save_quarantined_event
+
 app = FastAPI(title="SahakarSetu Local Hub Service", version="1.0.0")
 
 app.add_middleware(
@@ -35,6 +42,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(simulator_router)
 
 HUB_ID = os.environ.get("HUB_ID", "HUB_RPI_01")
 SECRET_KEY = "NCCT_SAHAKAR_SETU_SECRET_KEY_2026"
@@ -55,9 +64,54 @@ def verify_role(authorization: Optional[str], allowed_roles: List[str]):
         raise HTTPException(status_code=403, detail=f"Role '{x_user_role}' does not have permission for this action")
     return payload
 
+HUB_PRIV, HUB_PUB = generate_key_pair()
+rfid_reader = None
+
+class HardwareHandler(HardwareInterface):
+    def on_card_scanned(self, card_uid: str, is_out_of_window: bool = False):
+        keys = get_keys()
+        
+        is_registered = card_uid in keys
+        
+        ev = Event(
+            device_id=HUB_ID,
+            learner_id=card_uid,
+            programme_id="prog_pacs_01",
+            type=EventType.ATTENDANCE_MARKED,
+            payload={"session_id": "session_01", "is_out_of_window": is_out_of_window, "method": "RFID"},
+            hlc=HLC.now(HUB_ID).to_str(),
+            sig=""
+        ).to_dict()
+        
+        ev["sig"] = sign_event(ev, HUB_PRIV)
+        
+        if not is_registered:
+            save_quarantined_event(ev, "UNREGISTERED_CARD")
+            save_event(ev) # Also ingest to log so it syncs
+            return "QUARANTINED: UNREGISTERED_CARD"
+            
+        if is_out_of_window:
+            save_quarantined_event(ev, "OUT_OF_WINDOW")
+            save_event(ev) # Also ingest to log so it syncs
+            return "QUARANTINED: OUT_OF_WINDOW"
+            
+        save_event(ev)
+        
+        log_engine = EventLog(keys)
+        ok, msg = log_engine.ingest_event(ev, verify_sig=False)
+        return "ATTENDANCE_MARKED" if ok else f"ERROR: {msg}"
+
+def start_hardware():
+    global rfid_reader
+    handler = HardwareHandler()
+    set_card_scanned_callback(handler.on_card_scanned)
+    rfid_reader = RFIDReader(handler)
+    rfid_reader.start()
+
 @app.on_event("startup")
 def startup_event():
     init_db()
+    start_hardware()
     log_audit("SERVICE_STARTED", f"Hub {HUB_ID} initialized successfully.")
 
 @app.get("/api/health")

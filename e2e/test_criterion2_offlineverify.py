@@ -26,7 +26,7 @@ def test_criterion2_offline_certificate_verification():
         page.wait_for_timeout(1500)
 
         # Navigate to Offline Verify tab
-        page.get_by_role("button", name="Offline Verify").click()
+        page.get_by_role("button", name="Verify a Certificate Offline (No Login)").click()
         page.wait_for_timeout(500)
 
         # Step 2: Turn context 100% OFFLINE
